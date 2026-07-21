@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--In this format matrices are row major and quaternions are xyzw. -->
+<NaturalMotion loaderVersion="2" typeString="ConnectAnimationRig" productVersion="3.6.2" library="NMDatabase2">
+	<Modules>
+		<Module id="nmx" dataVersion="1"/>
+		<Module id="nmxx" dataVersion="31"/>
+		<Module id="mcc" dataVersion="46"/>
+		<Module id="morpheme:connect" dataVersion="1"/>
+	</Modules>
+	<Node name="AnimationRoot" type="sgTransformNode" module="nmx">
+		<AttributeArray name="ChildMinBounds" type="Vector3" size="2">
+			<E ref="|AnimationRoot|BlendFrame.MinBound"/>
+			<E ref="|AnimationRoot|CharacterWorldSpaceTM.MinBound"/>
+		</AttributeArray>
+		<AttributeArray name="ChildMaxBounds" type="Vector3" size="2">
+			<E ref="|AnimationRoot|BlendFrame.MaxBound"/>
+			<E ref="|AnimationRoot|CharacterWorldSpaceTM.MaxBound"/>
+		</AttributeArray>
+		<Matrix name="LocalMatrix" ref="|AnimationRootData.LocalMatrix"/>
+		<Matrix name="WorldMatrix"/>
+		<Vector3 name="Scale" ref="|AnimationRootData.Scale"/>
+		<String name="GUID" dynamic="true" val="f1dbca45-c136-425e-891b-e22e8cdaa374"/>
+		<Node name="BlendFrame" type="sgTransformNode" module="nmx">
+			<Bool name="Visible" ref="|AnimationRootData|RuntimeOuput.ChannelActive"/>
+			<Vector3 name="MinBound"/>
+			<Vector3 name="MaxBound"/>
+			<AttributeArray name="ChildMinBounds" type="Vector3" size="1">
+				<E ref="|AnimationRoot|BlendFrame|BlendFrame.MinBound"/>
+			</AttributeArray>
+			<AttributeArray name="ChildMaxBounds" type="Vector3" size="1">
+				<E ref="|AnimationRoot|BlendFrame|BlendFrame.MaxBound"/>
+			</AttributeArray>
+			<Matrix name="LocalMatrix" ref="|AnimationRootData|BlendFrame.LocalMatrix"/>
+			<Matrix name="ParentWorldMatrix" ref="|AnimationRoot.WorldMatrix"/>
+			<Vector3 name="ParentScale" ref="|AnimationRoot.Scale"/>
+			<Node name="BlendFrame" type="sgShapeNode" module="nmx">
+				<Vector3 name="MinBound"/>
+				<Vector3 name="MaxBound"/>
+				<Null name="DataNode" ref="|AnimationRootData|BlendFrame|BlendFrame.Instances"/>
+			</Node>
+		</Node>
+		<Node name="CharacterWorldSpaceTM" type="sgTransformNode" module="nmx">
+			<StringArray name="Tags" size="2">
+<S>TrajectoryJoint</S>
+<S>HipJoint</S>
+			</StringArray>
+			<Bool name="Visible" ref="|AnimationRootData|RuntimeOuput.ChannelActive"/>
+			<Vector3 name="MinBound"/>
+			<Vector3 name="MaxBound"/>
+			<AttributeArray name="ChildMinBounds" type="Vector3" size="3">
+				<E ref="|AnimationRoot|CharacterWorldSpaceTM|CharacterWorldSpaceTM.MinBound"/>
+				<E ref="|AnimationRoot|CharacterWorldSpaceTM|Hips.MinBound"/>
+				<E ref="|AnimationRoot|CharacterWorldSpaceTM|Trajectory.MinBound"/>
+			</AttributeArray>
+			<AttributeArray name="ChildMaxBounds" type="Vector3" size="3">
+				<E ref="|AnimationRoot|CharacterWorldSpaceTM|CharacterWorldSpaceTM.MaxBound"/>
+				<E ref="|AnimationRoot|CharacterWorldSpaceTM|Hips.MaxBound"/>
+				<E ref="|AnimationRoot|CharacterWorldSpaceTM|Trajectory.MaxBound"/>
+			</AttributeArray>
+			<Matrix name="LocalMatrix" ref="|AnimationRootData|Hierarchy|CharacterWorldSpaceTM.LocalMatrix"/>
+			<Matrix name="ParentWorldMatrix" ref="|AnimationRoot.WorldMatrix"/>
+			<Matrix name="WorldMatrix"/>
+			<Vector3 name="Scale"/>
+			<Vector3 name="ParentScale" ref="|AnimationRoot.Scale"/>
+			<Node name="CharacterWorldSpaceTM" type="sgShapeNode" module="nmx">
+				<Vector3 name="MinBound"/>
+				<Vector3 name="MaxBound"/>
+				<Null name="DataNode" ref="|AnimationRootData|CharacterWorldSpaceTM.Instances"/>
+				<Null name="Materials" ref="|AnimationRootData|CharacterWorldSpaceTM|JointMaterial.ShapeNodes"/>
+			</Node>
+			<Node name="Hips" type="sgTransformNode" module="nmx">
+				<Vector3 name="MinBound"/>
+				<Vector3 name="MaxBound"/>
+				<AttributeArray name="ChildMinBounds" type="Vector3" size="2">
+					<E ref="|AnimationRoot|CharacterWorldSpaceTM|Hips|Hips.MinBound"/>
+					<E ref="|AnimationRoot|CharacterWorldSpaceTM|Hips|Spine.MinBound"/>
+				</AttributeArray>
+				<AttributeArray name="ChildMaxBounds" type="Vector3" size="2">
+					<E ref="|AnimationRoot|CharacterWorldSpaceTM|Hips|Hips.MaxBound"/>
+					<E ref="|AnimationRoot|CharacterWorldSpaceTM|Hips|Spine.MaxBound"/>
+				</AttributeArray>
+				<Vector3 name="WorldMinBound"/>
+				<Matrix name="LocalMatrix" ref="|AnimationRootData|Hierarchy|Hips.LocalMatrix"/>
+				<Matrix name="ParentWorldMatrix" ref="|AnimationRoot|CharacterWorldSpaceTM.WorldMatrix"/>
+				<Matrix name="WorldMatrix"/>
+				<Vector3 name="Scale"/>
+				<Vector3 name="ParentScale" ref="|AnimationRoot|CharacterWorldSpaceTM.Scale"/>
+				<Node name="Hips" type="sgShapeNode" module="nmx">
+					<Vector3 name="MinBound"/>
+					<Vector3 name="MaxBound"/>
+					<Null name="DataNode" ref="|AnimationRootData|CharacterWorldSpaceTM|Hips.Instances"/>
+					<Null name="Materials" ref="|AnimationRootData|CharacterWorldSpaceTM|Hips|JointMaterial.ShapeNodes"/>
+				</Node>
+				<Node name="Spine" type="sgTransformNode" module="nmx">
+					<Vector3 name="MinBound"/>
+					<Vector3 name="MaxBound"/>
+					<AttributeArray name="ChildMinBounds" type="Vector3" size="1">
+						<E ref="|AnimationRoot|CharacterWorldSpaceTM|Hips|Spine|Spine.MinBound"/>
+					</AttributeArray>
+					<AttributeArray name="ChildMaxBounds" type="Vector3" size="1">
+						<E ref="|AnimationRoot|CharacterWorldSpaceTM|Hips|Spine|Spine.MaxBound"/>
+					</AttributeArray>
+					<Vector3 name="WorldMinBound"/>
+					<Matrix name="LocalMatrix" ref="|AnimationRootData|Hierarchy|Spine.LocalMatrix"/>
+					<Matrix name="ParentWorldMatrix" ref="|AnimationRoot|CharacterWorldSpaceTM|Hips.WorldMatrix"/>
+					<Vector3 name="ParentScale" ref="|AnimationRoot|CharacterWorldSpaceTM|Hips.Scale"/>
+					<Node name="Spine" type="sgShapeNode" module="nmx">
+						<Vector3 name="MinBound"/>
+						<Vector3 name="MaxBound"/>
+						<Null name="DataNode" ref="|AnimationRootData|CharacterWorldSpaceTM|Hips|Spine.Instances"/>
+						<Null name="Materials" ref="|AnimationRootData|CharacterWorldSpaceTM|Hips|Spine|JointMaterial.ShapeNodes"/>
+					</Node>
+				</Node>
+			</Node>
+			<Node name="Trajectory" type="sgTransformNode" module="nmx">
+				<Vector3 name="MinBound"/>
+				<Vector3 name="MaxBound"/>
+				<AttributeArray name="ChildMinBounds" type="Vector3" size="1">
+					<E ref="|AnimationRoot|CharacterWorldSpaceTM|Trajectory|Trajectory.MinBound"/>
+				</AttributeArray>
+				<AttributeArray name="ChildMaxBounds" type="Vector3" size="1">
+					<E ref="|AnimationRoot|CharacterWorldSpaceTM|Trajectory|Trajectory.MaxBound"/>
+				</AttributeArray>
+				<Vector3 name="WorldMinBound"/>
+				<Matrix name="LocalMatrix" ref="|AnimationRootData|Hierarchy|Trajectory.LocalMatrix"/>
+				<Matrix name="ParentWorldMatrix" ref="|AnimationRoot|CharacterWorldSpaceTM.WorldMatrix"/>
+				<Vector3 name="ParentScale" ref="|AnimationRoot|CharacterWorldSpaceTM.Scale"/>
+				<Node name="Trajectory" type="sgShapeNode" module="nmx">
+					<Vector3 name="MinBound"/>
+					<Vector3 name="MaxBound"/>
+					<Null name="DataNode" ref="|AnimationRootData|CharacterWorldSpaceTM|Trajectory.Instances"/>
+					<Null name="Materials" ref="|AnimationRootData|CharacterWorldSpaceTM|Trajectory|JointMaterial.ShapeNodes"/>
+				</Node>
+			</Node>
+		</Node>
+	</Node>
+	<Node name="AnimationRootData" type="TransformNode" module="nmx">
+		<Matrix name="LocalMatrix"/>
+		<Vector3 name="Scale"/>
+		<Node name="BlendFrame" type="BlendFrameTransformNode" module="mcc">
+			<Matrix name="LocalMatrix"/>
+			<Node name="BlendFrame" type="BlendFrameTransformLocatorNode" module="mcc">
+				<Null name="Instances"/>
+			</Node>
+		</Node>
+		<Node name="CharacterWorldSpaceTM" type="JointNode" module="nmx">
+			<Null name="Instances"/>
+			<AttributeArray name="ChildJoints" type="Null" size="2">
+				<E ref="|AnimationRoot|CharacterWorldSpaceTM|Hips.WorldMinBound"/>
+				<E ref="|AnimationRoot|CharacterWorldSpaceTM|Trajectory.WorldMinBound"/>
+			</AttributeArray>
+			<Node name="Hips" type="JointNode" module="nmx">
+				<Null name="Instances"/>
+				<AttributeArray name="ChildJoints" type="Null" size="1">
+					<E ref="|AnimationRoot|CharacterWorldSpaceTM|Hips|Spine.WorldMinBound"/>
+				</AttributeArray>
+				<Node name="Spine" type="JointNode" module="nmx">
+					<Null name="Instances"/>
+					<Node name="JointMaterial" type="DiffuseBlendMaterialNode" module="nmxx">
+						<Null name="ShapeNodes"/>
+						<Colour name="InputDiffuseColour" ref="|AnimationRootData|Hierarchy.Colour"/>
+						<Colour name="DefaultColour" ref="|AnimationRootData|CharacterWorldSpaceTM|Hips|Spine|JointMaterial.InputDiffuseColour"/>
+					</Node>
+				</Node>
+				<Node name="JointMaterial" type="DiffuseBlendMaterialNode" module="nmxx">
+					<Null name="ShapeNodes"/>
+					<Colour name="InputDiffuseColour" ref="|AnimationRootData|Hierarchy.Colour"/>
+					<Colour name="DefaultColour" ref="|AnimationRootData|CharacterWorldSpaceTM|Hips|JointMaterial.InputDiffuseColour"/>
+				</Node>
+			</Node>
+			<Node name="Trajectory" type="JointNode" module="nmx">
+				<Null name="Instances"/>
+				<Node name="JointMaterial" type="DiffuseBlendMaterialNode" module="nmxx">
+					<Null name="ShapeNodes"/>
+					<Colour name="InputDiffuseColour" ref="|AnimationRootData|Hierarchy.Colour"/>
+					<Colour name="DefaultColour" ref="|AnimationRootData|CharacterWorldSpaceTM|Trajectory|JointMaterial.InputDiffuseColour"/>
+				</Node>
+			</Node>
+			<Node name="JointMaterial" type="DiffuseBlendMaterialNode" module="nmxx">
+				<Null name="ShapeNodes"/>
+				<Colour name="InputDiffuseColour" ref="|AnimationRootData|Hierarchy.Colour"/>
+				<Colour name="DefaultColour" ref="|AnimationRootData|CharacterWorldSpaceTM|JointMaterial.InputDiffuseColour"/>
+			</Node>
+		</Node>
+		<Node name="Hierarchy" type="HierarchyNode" module="mcc">
+			<StringArray name="InputNames" ref="|AnimationRootData|RuntimeOuput.ChannelNames"/>
+			<StringArray name="OutputNames" size="4">
+<S>CharacterWorldSpaceTM</S>
+<S>Hips</S>
+<S>Spine</S>
+<S>Trajectory</S>
+			</StringArray>
+			<IntArray name="ParentInfo" size="4" val="
+-1
+0
+1
+0
+"/>
+			<Vector3Array name="BindPoseTranslations" size="4" val="
+0 0 0
+0 1 0
+0 0.300000012 0
+0 0 0
+"/>
+			<QuatArray name="BindPoseRotations" size="4" val="
+0 0 0 1
+0 0 0 1
+0 0 0 1
+0 0 0 1
+"/>
+			<Vector3Array name="InputLSTranslations" ref="|AnimationRootData|RuntimeOuput.JointTranslation"/>
+			<QuatArray name="InputLSRotations" ref="|AnimationRootData|RuntimeOuput.JointRotation"/>
+			<BoolArray name="InputActiveJoints" ref="|AnimationRootData|RuntimeOuput.ActiveJoints"/>
+			<AttributeArray name="OutputLSTranslations" type="Vector3" size="4"/>
+			<AttributeArray name="OutputLSRotations" type="Quat" size="4"/>
+			<AttributeArray name="OutputWSTransforms" type="Matrix" size="4"/>
+			<AttributeArray name="OutputActiveJoints" type="Bool" size="4"/>
+			<Float name="InputRigScaleFactor" ref="|AnimationRootData|RigInfo.RigScaleFactor"/>
+			<BoolArray name="ChannelsInUse" size="4" val="
+1
+1
+1
+1
+"/>
+			<Colour name="Colour" ref="|AnimationRootData|RuntimeOuput.Colour"/>
+			<Node name="Spine" type="PosQuatTransformNode" module="nmx">
+				<Matrix name="LocalMatrix"/>
+				<Quat name="Rotation" ref="|AnimationRootData|Hierarchy:OutputLSRotations[2]" single="1"/>
+				<Vector3 name="Translation" ref="|AnimationRootData|Hierarchy:OutputLSTranslations[2]" single="1"/>
+			</Node>
+			<Node name="Hips" type="PosQuatTransformNode" module="nmx">
+				<Matrix name="LocalMatrix"/>
+				<Quat name="Rotation" ref="|AnimationRootData|Hierarchy:OutputLSRotations[1]" single="1"/>
+				<Vector3 name="Translation" ref="|AnimationRootData|Hierarchy:OutputLSTranslations[1]" single="1"/>
+			</Node>
+			<Node name="Trajectory" type="PosQuatTransformNode" module="nmx">
+				<Matrix name="LocalMatrix"/>
+				<Quat name="Rotation" ref="|AnimationRootData|Hierarchy:OutputLSRotations[3]" single="1"/>
+				<Vector3 name="Translation" ref="|AnimationRootData|Hierarchy:OutputLSTranslations[3]" single="1"/>
+			</Node>
+			<Node name="CharacterWorldSpaceTM" type="PosQuatTransformNode" module="nmx">
+				<Matrix name="LocalMatrix"/>
+				<Quat name="Rotation" ref="|AnimationRootData|Hierarchy:OutputLSRotations[0]" single="1"/>
+				<Vector3 name="Translation" ref="|AnimationRootData|Hierarchy:OutputLSTranslations[0]" single="1"/>
+			</Node>
+		</Node>
+		<Node name="RuntimeOuput" type="RuntimeOutputNode" module="mcc">
+			<Vector3Array name="JointTranslation"/>
+			<QuatArray name="JointRotation"/>
+			<BoolArray name="ActiveJoints"/>
+			<StringArray name="ChannelNames"/>
+			<Colour name="Colour" val="0.300000012 0.300000012 0.699999988 1"/>
+			<Bool name="ChannelActive"/>
+		</Node>
+		<Node name="RigInfo" type="RigInfoNode" module="nmxx">
+			<Float name="RigScaleFactor"/>
+		</Node>
+		<Node name="AnimationPoseContainer" type="AnimationPoseContainerNode" module="morpheme:connect">
+			<Node name="DefaultPose" type="AnimationPoseNode" module="morpheme:connect"/>
+			<Node name="GuidePose" type="AnimationPoseNode" module="morpheme:connect"/>
+		</Node>
+		<Node name="AnimationBodyGroups" type="BodySetNode" module="nmxx">
+			<Node name="RightLeg" type="BodyGroupNode" module="nmxx">
+				<Colour name="Colour" val="1 0 0 1"/>
+			</Node>
+			<Node name="LeftLeg" type="BodyGroupNode" module="nmxx">
+				<Colour name="Colour" val="1 0.545454562 0 1"/>
+			</Node>
+			<Node name="Feet" type="BodyGroupNode" module="nmxx">
+				<Colour name="Colour" val="0.909090877 1 0 1"/>
+			</Node>
+			<Node name="Torso" type="BodyGroupNode" module="nmxx">
+				<Colour name="Colour" val="0.363636374 1 0 1"/>
+			</Node>
+			<Node name="LeftArm" type="BodyGroupNode" module="nmxx">
+				<Colour name="Colour" val="0 1 0.181818247 1"/>
+			</Node>
+			<Node name="RightArm" type="BodyGroupNode" module="nmxx">
+				<Colour name="Colour" val="0 1 0.727272511 1"/>
+			</Node>
+			<Node name="Head" type="BodyGroupNode" module="nmxx">
+				<Colour name="Colour" val="0 0.727272987 1 1"/>
+			</Node>
+			<Node name="Pelvis" type="BodyGroupNode" module="nmxx">
+				<Colour name="Colour" val="0 0.181818724 1 1"/>
+			</Node>
+			<Node name="TopBody" type="BodyGroupNode" module="nmxx">
+				<Colour name="Colour" val="0.36363554 0 1 1"/>
+			</Node>
+			<Node name="Arms" type="BodyGroupNode" module="nmxx">
+				<Colour name="Colour" val="0.909090042 0 1 1"/>
+			</Node>
+			<Node name="Hands" type="BodyGroupNode" module="nmxx">
+				<Colour name="Colour" val="1 0 0.545455456 1"/>
+			</Node>
+		</Node>
+		<Node name="BodyMapping" type="BodyMappingNode" module="nmxx">
+			<AttributeArray name="Parts" type="String" size="4">
+				<E val="CharacterWorldSpaceTM"/>
+				<E val="Hips"/>
+				<E val="Spine"/>
+				<E val="Trajectory"/>
+			</AttributeArray>
+			<IntArray name="ParentIndex" size="4" val="
+-1
+0
+1
+0
+"/>
+		</Node>
+		<Node name="BodyMappingInfo" type="BodyMappingInfoNode" module="nmxx"/>
+	</Node>
+</NaturalMotion>

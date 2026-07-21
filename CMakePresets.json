@@ -1,0 +1,29 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "win32",
+      "displayName": "Win32 (VS2022, x86)",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "Win32",
+      "binaryDir": "${sourceDir}/build",
+      "environment": {
+        "UniversalCRTSdkDir": "C:\\Program Files (x86)\\Windows Kits\\10\\",
+        "UCRTContentRoot": "C:\\Program Files (x86)\\Windows Kits\\10\\",
+        "WindowsSdkDir": "C:\\Program Files (x86)\\Windows Kits\\10\\"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "win32-release",
+      "configurePreset": "win32",
+      "configuration": "Release"
+    },
+    {
+      "name": "win32-debug",
+      "configurePreset": "win32",
+      "configuration": "Debug"
+    }
+  ]
+}

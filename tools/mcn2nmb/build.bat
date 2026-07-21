@@ -1,0 +1,6 @@
+call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars32.bat"
+set "UniversalCRTSdkDir=C:\Program Files (x86)\Windows Kits\10\"
+set "UCRTContentRoot=C:\Program Files (x86)\Windows Kits\10\"
+set "WindowsSdkDir=C:\Program Files (x86)\Windows Kits\10\"
+cd /d "C:\Users\admcc\MorphemeCustomEngine\tools\mcn2nmb"
+cl /nologo /EHsc /MD /I"C:\Users\admcc\NaturalMotion-MorphemeRuntime-5.2-vs2022\morpheme\SDK\export\include" /I"C:\Users\admcc\NaturalMotion-MorphemeRuntime-5.2-vs2022\morpheme\SDK\core\include" /I"C:\Users\admcc\NaturalMotion-MorphemeRuntime-5.2-vs2022\morpheme\SDK\sharedDefines" /I"C:\Users\admcc\NaturalMotion-MorphemeRuntime-5.2-vs2022\common\NMPlatform\include" /I"C:\Users\admcc\NaturalMotion-MorphemeRuntime-5.2-vs2022\common\NMPlatform\include\NMPlatform\win32" /I"C:\Users\admcc\NaturalMotion-MorphemeRuntime-5.2-vs2022\common\NMNumerics\include" /I"C:\Users\admcc\NaturalMotion-MorphemeRuntime-5.2-vs2022\common\NMTL\include" /I"C:\Users\admcc\NaturalMotion-MorphemeRuntime-5.2-vs2022\common\tinyxml" main.cpp /Fe:mcn2nmb.exe /link /LIBPATH:"C:\Users\admcc\NaturalMotion-MorphemeRuntime-5.2-vs2022\lib\win32\vs17.0" morphemeExport.lib NMPlatform.lib NMTinyXML.lib

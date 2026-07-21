@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--In this format matrices are row major and quaternions are xyzw. -->
+<NaturalMotion loaderVersion="2" typeString="ConnectProject" productVersion="3.6.2" library="NMDatabase2">
+	<Modules>
+		<Module id="nmx" dataVersion="1"/>
+		<Module id="mcc" dataVersion="46"/>
+	</Modules>
+	<Node name="Selection" type="SelectionNode" module="nmx">
+		<Bool name="Renameable" val="0"/>
+		<Bool name="Deletable" val="0"/>
+	</Node>
+	<Node name="GlobalSettings" type="MorphemeProjectSettingsNode" module="mcc">
+		<Bool name="Renameable" val="0"/>
+		<Bool name="Deletable" val="0"/>
+		<Node name="Defaults" type="MorphemeNetworkDefaultsSettingsNode" module="mcc">
+			<Bool name="Renameable" val="0"/>
+			<Bool name="Deletable" val="0"/>
+			<Node name="Character" type="AnimationSet" module="mcc">
+				<String name="Format" val="nsa"/>
+			</Node>
+		</Node>
+	</Node>
+	<Node name="EuphoriaSettings" type="EuphoriaProjectSettingsNode" module="mcc">
+		<Bool name="Renameable" val="0"/>
+		<Bool name="Deletable" val="0"/>
+	</Node>
+</NaturalMotion>

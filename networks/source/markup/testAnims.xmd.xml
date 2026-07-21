@@ -1,0 +1,30 @@
+<TakeList sourceAnimFile="$(RootDir)\source\testAnims.xmd" version="1">
+  <Take name="Idle">
+    <Attributes>
+      <secondDuration type="double">0.333333</secondDuration>
+      <fps type="double">30</fps>
+      <clipStart type="double">0</clipStart>
+      <clipEnd type="double">1</clipEnd>
+      <loop type="bool">true</loop>
+    </Attributes>
+    <DiscreteEventTrack name="Footsteps" guid="228f2863-c4ef-422f-a2de-aef1ce3db926" channelID="0">
+      <Attributes>
+        <userData type="uint">0</userData>
+      </Attributes>
+    </DiscreteEventTrack>
+  </Take>
+  <Take name="Walk">
+    <Attributes>
+      <secondDuration type="double">0.333333</secondDuration>
+      <fps type="double">30</fps>
+      <clipStart type="double">0</clipStart>
+      <clipEnd type="double">1</clipEnd>
+      <loop type="bool">true</loop>
+    </Attributes>
+    <DiscreteEventTrack name="Footsteps" guid="52a7ce89-957b-4113-a69f-fbbd348d21f9" channelID="0">
+      <Attributes>
+        <userData type="uint">0</userData>
+      </Attributes>
+    </DiscreteEventTrack>
+  </Take>
+</TakeList>

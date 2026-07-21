@@ -1,0 +1,7 @@
+script started
+project.open: true
+mcn.open: true
+export pcall: true result: false
+err.message = Error exporting network
+err.name = NetworkExportError
+done

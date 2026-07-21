@@ -1,0 +1,6 @@
+idle callback fired
+open: true true
+export: ok=true result=false
+err.message=Error exporting network
+err.name=NetworkExportError
+done

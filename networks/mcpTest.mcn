@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<NaturalMotion typeString="ConnectNetwork" productVersion="3.6.2" dataVersion="3506" formatVersion="5">
+	<MorphemeDB name="MorphemeDB" type="node" namespace="mcd">
+		<Networks type="nodeContainer">
+			<Network name="Network" type="node">
+				<GraphEntry type="nodeContainer">
+					<BlendTree name="RootBlendTree" type="node">
+						<BlendTreeNodes type="nodeContainer">
+							<BlendTreeNode name="TestSM" type="node">
+								<GraphEntry type="nodeContainer">
+									<StateMachine name="StateMachine" type="node">
+										<NodeType type="string">StateMachine</NodeType>
+										<ManifestVersion type="int">1</ManifestVersion>
+										<StateMachineNodes type="nodeContainer">
+											<StateMachineNode name="Idle" type="node">
+												<GraphEntry type="nodeContainer">
+													<BlendTree name="BlendTree" type="node">
+														<FlowEdges type="nodeContainer">
+															<FlowEdge name="IdleAnim_Result_To_Idle_Result" type="node">
+																<From type="pointer">MorphemeDB.Networks.Network.GraphEntry.RootBlendTree.BlendTreeNodes.TestSM.GraphEntry.StateMachine.StateMachineNodes.Idle.GraphEntry.BlendTree.BlendTreeNodes.IdleAnim.Pins.Result</From>
+																<To type="pointer">MorphemeDB.Networks.Network.GraphEntry.RootBlendTree.BlendTreeNodes.TestSM.GraphEntry.StateMachine.StateMachineNodes.Idle.Pins.Result</To>
+															</FlowEdge>
+														</FlowEdges>
+														<BlendTreeNodes type="nodeContainer">
+															<BlendTreeNode name="IdleAnim" type="node">
+																<Attributes type="nodeContainer">
+																	<AnimationSetAttribute name="AnimationTake" type="node">
+																		<AttributePlaceholders type="nodeContainer">
+																			<AttributePlaceholder name="MaleCharacter" type="node">
+																				<AttributeEntry type="nodeContainer">
+																					<AnimationTakeAttribute name="AnimationTake" type="node">
+																						<File type="string">$(RootDir)\source\testAnims.xmd</File>
+																						<Take type="string">Idle</Take>
+																						<Format type="string">nsa</Format>
+																					</AnimationTakeAttribute>
+																				</AttributeEntry>
+																			</AttributePlaceholder>
+																		</AttributePlaceholders>
+																	</AnimationSetAttribute>
+																	<BoolAttribute name="Loop" type="node">
+																		<Value type="bool">1</Value>
+																	</BoolAttribute>
+																	<BoolAttribute name="PlayBackwards" type="node"/>
+																	<BoolAttribute name="GenerateAnimationDeltas" type="node"/>
+																	<AnimationSetAttribute name="ClipRangeMode" type="node">
+																		<AttributePlaceholders type="nodeContainer">
+																			<AttributePlaceholder name="MaleCharacter" type="node">
+																				<AttributeEntry type="nodeContainer">
+																					<IntAttribute name="ClipRangeMode" type="node">
+																						<Value type="int">1</Value>
+																					</IntAttribute>
+																				</AttributeEntry>
+																			</AttributePlaceholder>
+																		</AttributePlaceholders>
+																	</AnimationSetAttribute>
+																	<AnimationSetAttribute name="ClipStartFraction" type="node">
+																		<AttributePlaceholders type="nodeContainer">
+																			<AttributePlaceholder name="MaleCharacter" type="node">
+																				<AttributeEntry type="nodeContainer">
+																					<FloatAttribute name="ClipStartFraction" type="node"/>
+																				</AttributeEntry>
+																			</AttributePlaceholder>
+																		</AttributePlaceholders>
+																	</AnimationSetAttribute>
+																	<AnimationSetAttribute name="ClipEndFraction" type="node">
+																		<AttributePlaceholders type="nodeContainer">
+																			<AttributePlaceholder name="MaleCharacter" type="node">
+																				<AttributeEntry type="nodeContainer">
+																					<FloatAttribute name="ClipEndFraction" type="node">
+																						<Value type="float">1</Value>
+																					</FloatAttribute>
+																				</AttributeEntry>
+																			</AttributePlaceholder>
+																		</AttributePlaceholders>
+																	</AnimationSetAttribute>
+																	<AnimationSetAttribute name="StartEventIndex" type="node">
+																		<AttributePlaceholders type="nodeContainer">
+																			<AttributePlaceholder name="MaleCharacter" type="node">
+																				<AttributeEntry type="nodeContainer">
+																					<IntAttribute name="StartEventIndex" type="node"/>
+																				</AttributeEntry>
+																			</AttributePlaceholder>
+																		</AttributePlaceholders>
+																	</AnimationSetAttribute>
+																	<BoolAttribute name="PreComputeSyncEventTracks" type="node"/>
+																</Attributes>
+																<Pins type="nodeContainer">
+																	<FunctionalPin name="Result" type="node">
+																		<Interfaces type="stringArray" size="3">
+<e>Transforms</e>
+<e>Time</e>
+<e>Events</e>
+																		</Interfaces>
+																	</FunctionalPin>
+																</Pins>
+																<XPosition type="float">10</XPosition>
+																<YPosition type="float">100</YPosition>
+																<NodeType type="string">AnimWithEvents</NodeType>
+																<ManifestVersion type="int">10</ManifestVersion>
+															</BlendTreeNode>
+														</BlendTreeNodes>
+													</BlendTree>
+												</GraphEntry>
+												<Pins type="nodeContainer">
+													<PassDownPin name="Result" type="node">
+														<Reference type="bool">1</Reference>
+													</PassDownPin>
+												</Pins>
+												<XPosition type="float">10</XPosition>
+												<YPosition type="float">100</YPosition>
+											</StateMachineNode>
+											<StateMachineNode name="Walk" type="node">
+												<GraphEntry type="nodeContainer">
+													<BlendTree name="BlendTree" type="node">
+														<FlowEdges type="nodeContainer">
+															<FlowEdge name="WalkAnim_Result_To_Walk_Result" type="node">
+																<From type="pointer">MorphemeDB.Networks.Network.GraphEntry.RootBlendTree.BlendTreeNodes.TestSM.GraphEntry.StateMachine.StateMachineNodes.Walk.GraphEntry.BlendTree.BlendTreeNodes.WalkAnim.Pins.Result</From>
+																<To type="pointer">MorphemeDB.Networks.Network.GraphEntry.RootBlendTree.BlendTreeNodes.TestSM.GraphEntry.StateMachine.StateMachineNodes.Walk.Pins.Result</To>
+															</FlowEdge>
+														</FlowEdges>
+														<BlendTreeNodes type="nodeContainer">
+															<BlendTreeNode name="WalkAnim" type="node">
+																<Attributes type="nodeContainer">
+																	<AnimationSetAttribute name="AnimationTake" type="node">
+																		<AttributePlaceholders type="nodeContainer">
+																			<AttributePlaceholder name="MaleCharacter" type="node">
+																				<AttributeEntry type="nodeContainer">
+																					<AnimationTakeAttribute name="AnimationTake" type="node">
+																						<File type="string">$(RootDir)\source\testAnims.xmd</File>
+																						<Take type="string">Walk</Take>
+																						<Format type="string">nsa</Format>
+																					</AnimationTakeAttribute>
+																				</AttributeEntry>
+																			</AttributePlaceholder>
+																		</AttributePlaceholders>
+																	</AnimationSetAttribute>
+																	<BoolAttribute name="Loop" type="node">
+																		<Value type="bool">1</Value>
+																	</BoolAttribute>
+																	<BoolAttribute name="PlayBackwards" type="node"/>
+																	<BoolAttribute name="GenerateAnimationDeltas" type="node"/>
+																	<AnimationSetAttribute name="ClipRangeMode" type="node">
+																		<AttributePlaceholders type="nodeContainer">
+																			<AttributePlaceholder name="MaleCharacter" type="node">
+																				<AttributeEntry type="nodeContainer">
+																					<IntAttribute name="ClipRangeMode" type="node">
+																						<Value type="int">1</Value>
+																					</IntAttribute>
+																				</AttributeEntry>
+																			</AttributePlaceholder>
+																		</AttributePlaceholders>
+																	</AnimationSetAttribute>
+																	<AnimationSetAttribute name="ClipStartFraction" type="node">
+																		<AttributePlaceholders type="nodeContainer">
+																			<AttributePlaceholder name="MaleCharacter" type="node">
+																				<AttributeEntry type="nodeContainer">
+																					<FloatAttribute name="ClipStartFraction" type="node"/>
+																				</AttributeEntry>
+																			</AttributePlaceholder>
+																		</AttributePlaceholders>
+																	</AnimationSetAttribute>
+																	<AnimationSetAttribute name="ClipEndFraction" type="node">
+																		<AttributePlaceholders type="nodeContainer">
+																			<AttributePlaceholder name="MaleCharacter" type="node">
+																				<AttributeEntry type="nodeContainer">
+																					<FloatAttribute name="ClipEndFraction" type="node">
+																						<Value type="float">1</Value>
+																					</FloatAttribute>
+																				</AttributeEntry>
+																			</AttributePlaceholder>
+																		</AttributePlaceholders>
+																	</AnimationSetAttribute>
+																	<AnimationSetAttribute name="StartEventIndex" type="node">
+																		<AttributePlaceholders type="nodeContainer">
+																			<AttributePlaceholder name="MaleCharacter" type="node">
+																				<AttributeEntry type="nodeContainer">
+																					<IntAttribute name="StartEventIndex" type="node"/>
+																				</AttributeEntry>
+																			</AttributePlaceholder>
+																		</AttributePlaceholders>
+																	</AnimationSetAttribute>
+																	<BoolAttribute name="PreComputeSyncEventTracks" type="node"/>
+																</Attributes>
+																<Pins type="nodeContainer">
+																	<FunctionalPin name="Result" type="node">
+																		<Interfaces type="stringArray" size="3">
+<e>Transforms</e>
+<e>Time</e>
+<e>Events</e>
+																		</Interfaces>
+																	</FunctionalPin>
+																</Pins>
+																<XPosition type="float">10</XPosition>
+																<YPosition type="float">100</YPosition>
+																<NodeType type="string">AnimWithEvents</NodeType>
+																<ManifestVersion type="int">10</ManifestVersion>
+															</BlendTreeNode>
+														</BlendTreeNodes>
+													</BlendTree>
+												</GraphEntry>
+												<Pins type="nodeContainer">
+													<PassDownPin name="Result" type="node">
+														<Reference type="bool">1</Reference>
+													</PassDownPin>
+												</Pins>
+												<XPosition type="float">10</XPosition>
+												<YPosition type="float">200</YPosition>
+											</StateMachineNode>
+										</StateMachineNodes>
+										<TransitionEdges type="nodeContainer">
+											<TransitionEdge name="Idle_Walk" type="node">
+												<Conditions type="nodeContainer">
+													<Condition name="ControlParamTest1" type="node">
+														<Attributes type="nodeContainer">
+															<FloatAttribute name="TriggerValue" type="node">
+																<Value type="float">0.5</Value>
+															</FloatAttribute>
+															<StringAttribute name="Comparison" type="node">
+																<Value type="string">&gt;</Value>
+															</StringAttribute>
+															<ControlParameterAttribute name="ControlParameter" type="node">
+																<ControlParameterDataPin type="pointer">MorphemeDB.Networks.Network.ControlParameters.ControlParameterArray.Speed.DataPinEntry.Result</ControlParameterDataPin>
+															</ControlParameterAttribute>
+														</Attributes>
+														<Type type="string">ControlParamTest</Type>
+														<ManifestVersion type="int">1</ManifestVersion>
+													</Condition>
+												</Conditions>
+												<Attributes type="nodeContainer">
+													<FloatAttribute name="DurationInTime" type="node">
+														<Value type="float">0.5</Value>
+													</FloatAttribute>
+													<BoolAttribute name="AdditiveBlendAttitude" type="node"/>
+													<BoolAttribute name="AdditiveBlendPosition" type="node"/>
+													<BoolAttribute name="SphericallyInterpolateTrajectoryPosition" type="node"/>
+													<BoolAttribute name="DeadblendBreakoutToSource" type="node"/>
+													<FloatAttribute name="DestinationStartFraction" type="node"/>
+													<FloatAttribute name="DestinationStartSyncEventIndex" type="node"/>
+													<FloatAttribute name="DestinationStartSyncEventFraction" type="node"/>
+													<BoolAttribute name="UseDestinationStartFraction" type="node"/>
+													<BoolAttribute name="UseDestinationStartSyncEventIndex" type="node"/>
+													<BoolAttribute name="UseDestinationStartSyncEventFraction" type="node"/>
+													<BoolAttribute name="ReversibleTransit" type="node"/>
+													<ControlParameterAttribute name="ReverseControlParameter" type="node"/>
+													<IntAttribute name="DeltaTrajSource" type="node">
+														<Value type="int">3</Value>
+													</IntAttribute>
+													<RefAttribute name="DestinationSubState" type="node">
+														<RefKind type="int">1</RefKind>
+													</RefAttribute>
+													<BoolAttribute name="BreakoutTransit" type="node"/>
+													<BoolAttribute name="FreezeSource" type="node"/>
+													<BoolAttribute name="FreezeDest" type="node"/>
+													<BoolAttribute name="UseDeadReckoningWhenDeadBlending" type="node">
+														<Value type="bool">1</Value>
+													</BoolAttribute>
+													<BoolAttribute name="BlendToDestinationPhysicsBones" type="node"/>
+												</Attributes>
+												<From type="pointer">MorphemeDB.Networks.Network.GraphEntry.RootBlendTree.BlendTreeNodes.TestSM.GraphEntry.StateMachine.StateMachineNodes.Idle</From>
+												<To type="pointer">MorphemeDB.Networks.Network.GraphEntry.RootBlendTree.BlendTreeNodes.TestSM.GraphEntry.StateMachine.StateMachineNodes.Walk</To>
+												<EdgeType type="string">Transit</EdgeType>
+												<ManifestVersion type="int">4</ManifestVersion>
+											</TransitionEdge>
+											<TransitionEdge name="Walk_Idle" type="node">
+												<Conditions type="nodeContainer">
+													<Condition name="ControlParamTest1" type="node">
+														<Attributes type="nodeContainer">
+															<FloatAttribute name="TriggerValue" type="node">
+																<Value type="float">0.5</Value>
+															</FloatAttribute>
+															<StringAttribute name="Comparison" type="node">
+																<Value type="string">&gt;</Value>
+															</StringAttribute>
+															<ControlParameterAttribute name="ControlParameter" type="node">
+																<ControlParameterDataPin type="pointer">MorphemeDB.Networks.Network.ControlParameters.ControlParameterArray.Speed.DataPinEntry.Result</ControlParameterDataPin>
+															</ControlParameterAttribute>
+														</Attributes>
+														<Type type="string">ControlParamTest</Type>
+														<ManifestVersion type="int">1</ManifestVersion>
+													</Condition>
+												</Conditions>
+												<Attributes type="nodeContainer">
+													<FloatAttribute name="DurationInTime" type="node">
+														<Value type="float">0.5</Value>
+													</FloatAttribute>
+													<BoolAttribute name="AdditiveBlendAttitude" type="node"/>
+													<BoolAttribute name="AdditiveBlendPosition" type="node"/>
+													<BoolAttribute name="SphericallyInterpolateTrajectoryPosition" type="node"/>
+													<BoolAttribute name="DeadblendBreakoutToSource" type="node"/>
+													<FloatAttribute name="DestinationStartFraction" type="node"/>
+													<FloatAttribute name="DestinationStartSyncEventIndex" type="node"/>
+													<FloatAttribute name="DestinationStartSyncEventFraction" type="node"/>
+													<BoolAttribute name="UseDestinationStartFraction" type="node"/>
+													<BoolAttribute name="UseDestinationStartSyncEventIndex" type="node"/>
+													<BoolAttribute name="UseDestinationStartSyncEventFraction" type="node"/>
+													<BoolAttribute name="ReversibleTransit" type="node"/>
+													<ControlParameterAttribute name="ReverseControlParameter" type="node"/>
+													<IntAttribute name="DeltaTrajSource" type="node">
+														<Value type="int">3</Value>
+													</IntAttribute>
+													<RefAttribute name="DestinationSubState" type="node">
+														<RefKind type="int">1</RefKind>
+													</RefAttribute>
+													<BoolAttribute name="BreakoutTransit" type="node"/>
+													<BoolAttribute name="FreezeSource" type="node"/>
+													<BoolAttribute name="FreezeDest" type="node"/>
+													<BoolAttribute name="UseDeadReckoningWhenDeadBlending" type="node">
+														<Value type="bool">1</Value>
+													</BoolAttribute>
+													<BoolAttribute name="BlendToDestinationPhysicsBones" type="node"/>
+												</Attributes>
+												<From type="pointer">MorphemeDB.Networks.Network.GraphEntry.RootBlendTree.BlendTreeNodes.TestSM.GraphEntry.StateMachine.StateMachineNodes.Walk</From>
+												<To type="pointer">MorphemeDB.Networks.Network.GraphEntry.RootBlendTree.BlendTreeNodes.TestSM.GraphEntry.StateMachine.StateMachineNodes.Idle</To>
+												<EdgeType type="string">Transit</EdgeType>
+												<ManifestVersion type="int">4</ManifestVersion>
+											</TransitionEdge>
+										</TransitionEdges>
+										<DefaultState type="pointer">MorphemeDB.Networks.Network.GraphEntry.RootBlendTree.BlendTreeNodes.TestSM.GraphEntry.StateMachine.StateMachineNodes.Idle</DefaultState>
+									</StateMachine>
+								</GraphEntry>
+								<Pins type="nodeContainer">
+									<FunctionalPin name="Result" type="node">
+										<Interfaces type="stringArray" size="3">
+<e>Transforms</e>
+<e>Time</e>
+<e>Events</e>
+										</Interfaces>
+									</FunctionalPin>
+								</Pins>
+								<XPosition type="float">10</XPosition>
+								<YPosition type="float">100</YPosition>
+								<NodeType type="string">StateMachine</NodeType>
+							</BlendTreeNode>
+						</BlendTreeNodes>
+					</BlendTree>
+				</GraphEntry>
+				<AnimationLocations type="nodeContainer">
+					<AnimationLocation name="AnimationLocation" type="node">
+						<SourceDirectory type="string">$(RootDir)\Characters\MaleCharacter\Animation\XMD\</SourceDirectory>
+						<MarkupDirectory type="string">$(RootDir)\Characters\MaleCharacter\morphemeMarkup\</MarkupDirectory>
+						<IncludeSubDirectories type="bool">1</IncludeSubDirectories>
+					</AnimationLocation>
+					<AnimationLocation name="AnimationLocation530" type="node">
+						<SourceDirectory type="string">C:\Users\admcc\MorphemeCustomEngine\networks\source\</SourceDirectory>
+						<MarkupDirectory type="string">C:\Users\admcc\MorphemeCustomEngine\networks\source\markup\</MarkupDirectory>
+						<IncludeSubDirectories type="bool">1</IncludeSubDirectories>
+					</AnimationLocation>
+				</AnimationLocations>
+				<PreviewScripts type="nodeContainer">
+					<PreviewScriptNode name="Preview script" type="node">
+						<ScriptData type="string"><![CDATA[------------------------------------------------------------------------------------------------------------------------
+-- include some useful utilities
+-- RayCastToolPreview.lua is required for the default ray cast tool functionality
+------------------------------------------------------------------------------------------------------------------------
+require "previewScripts/DebugDraw.lua"
+require "previewScripts/RayCastToolPreview.lua"
+require "previewScripts/VectorMath.lua"
+------------------------------------------------------------------------------------------------------------------------
+
+-- Place init logic here --
+
+
+local updateFunction = function()
+  -- Update any debug drawing that may be specified
+  if (type(viewport.debugDraw.update) == "function") then
+    viewport.debugDraw.update()
+  end
+
+  -- Update any trigger volumes that may exist
+  if (type(triggerVolumes.update) == "function") then
+    triggerVolumes.update()
+  end
+
+  -- Place per-tick control script logic here
+end
+
+registerUpdateHandler(updateFunction)]]></ScriptData>
+					</PreviewScriptNode>
+				</PreviewScripts>
+				<GUID type="string">543de9bb-193e-4ac6-8554-965985d82719</GUID>
+				<AnimLibraryGUID type="string">03383663-aea4-4fab-ab22-410d4f8f95d5</AnimLibraryGUID>
+				<AssetManagerSelectedSet type="string">MaleCharacter</AssetManagerSelectedSet>
+				<PassDownPin name="Result" type="node">
+					<Reference type="bool">1</Reference>
+				</PassDownPin>
+				<ControlParametersNode name="ControlParameters" type="node">
+					<ControlParameterArray type="nodeContainer">
+						<ControlParameter name="Speed" type="node">
+							<DataPinEntry type="nodeContainer">
+								<DataPin name="Result" type="node"/>
+							</DataPinEntry>
+						</ControlParameter>
+					</ControlParameterArray>
+					<BlendTree name="ControlParameterBlendTree" type="node"/>
+				</ControlParametersNode>
+				<EmittedControlParametersNode name="EmittedControlParameters" type="node"/>
+				<AnimationSetsNode name="AnimationSets" type="node">
+					<AnimationSetArray type="nodeContainer">
+						<AnimationSet name="MaleCharacter" type="node">
+							<Rig type="string">$(RootDir)\rigs\testRig.mcarig</Rig>
+							<AssetManagerSkin type="pointer">MorphemeDB.Networks.Network.AnimationSets.AnimationSetArray.MaleCharacter.Skins.testRig</AssetManagerSkin>
+							<Skins type="nodeContainer">
+								<Skin name="testRig" type="node">
+									<Path type="string">$(RootDir)\rigs\testRig.mcskin</Path>
+								</Skin>
+							</Skins>
+							<Format type="string">nsa</Format>
+							<RigChannelNames type="stringArray" size="4">
+<e>CharacterWorldSpaceTM</e>
+<e>Hips</e>
+<e>Spine</e>
+<e>Trajectory</e>
+							</RigChannelNames>
+							<NetworkFollowJoint type="string">CharacterWorldSpaceTM</NetworkFollowJoint>
+							<AssetManagerFollowJoint type="string">CharacterWorldSpaceTM</AssetManagerFollowJoint>
+							<RetargetSrcStartPointLocation type="matrix34">
+								<R0>
+									<C0>1</C0>
+									<C1>0</C1>
+									<C2>0</C2>
+								</R0>
+								<R1>
+									<C0>0</C0>
+									<C1>1</C1>
+									<C2>0</C2>
+								</R1>
+								<R2>
+									<C0>0</C0>
+									<C1>0</C1>
+									<C2>1</C2>
+								</R2>
+								<R3>
+									<C0>1.5</C0>
+									<C1>0</C1>
+									<C2>0</C2>
+								</R3>
+							</RetargetSrcStartPointLocation>
+						</AnimationSet>
+					</AnimationSetArray>
+					<AnimationTreeArray type="nodeContainer">
+						<AnimationTree name="MaleCharacter" type="node">
+							<AnimationSetReference type="pointer">MorphemeDB.Networks.Network.AnimationSets.AnimationSetArray.MaleCharacter</AnimationSetReference>
+						</AnimationTree>
+					</AnimationTreeArray>
+				</AnimationSetsNode>
+				<SceneGraphRootNode name="SceneGraphRoot" type="node"/>
+				<LayersNode name="Layers" type="node"/>
+				<BodyGroupsNode name="BodyGroups" type="node">
+					<BodyGroups type="nodeContainer">
+						<BodyGroup name="RightLeg" type="node"/>
+						<BodyGroup name="LeftLeg" type="node"/>
+						<BodyGroup name="Feet" type="node"/>
+						<BodyGroup name="Torso" type="node"/>
+						<BodyGroup name="LeftArm" type="node"/>
+						<BodyGroup name="RightArm" type="node"/>
+						<BodyGroup name="Head" type="node"/>
+						<BodyGroup name="Pelvis" type="node"/>
+						<BodyGroup name="TopBody" type="node"/>
+						<BodyGroup name="Arms" type="node"/>
+						<BodyGroup name="Hands" type="node"/>
+					</BodyGroups>
+				</BodyGroupsNode>
+				<RequestsNode name="Requests" type="node"/>
+				<RequestPresetsNode name="RequestPresets" type="node"/>
+				<MessagePresetGroupsNode name="MessagePresetGroups" type="node"/>
+				<CharacterStartPointsNode name="CharacterStartPoints" type="node">
+					<CharacterStartPointsArray type="nodeContainer">
+						<CharacterStartPointLinkNode name="StartPoint" type="node">
+							<AnimationSet type="pointer">MorphemeDB.Networks.Network.AnimationSets.AnimationSetArray.MaleCharacter</AnimationSet>
+						</CharacterStartPointLinkNode>
+					</CharacterStartPointsArray>
+				</CharacterStartPointsNode>
+			</Network>
+		</Networks>
+	</MorphemeDB>
+</NaturalMotion>

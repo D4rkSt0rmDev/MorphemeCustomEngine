@@ -1,0 +1,224 @@
+|XMD_004A#0000#00000000|
+
+JOINT Trajectory
+{
+	id 1
+	visible 1
+	scale_pivot 0 0 0
+	rotate_pivot 0 0 0
+	min_bound 0 0 0
+	max_bound 0 0 0
+	scale 1 1 1
+	translate 0 0 0
+	rotation_orient 0 0 0 1
+	rotation 0 0 0 1
+	joint_orient 0 0 0 1
+	bind_pose_matrix
+		1 0 0 0
+		0 1 0 0
+		0 0 1 0
+		0 0 0 1
+	rotation_order xyz
+	inherits_transform 1
+	shearing 0 0 0
+	rotate_pivot_translate 0 0 0
+	scale_pivot_translate 0 0 0
+	translate_limit_x -INF +INF
+	translate_limit_y -INF +INF
+	translate_limit_z -INF +INF
+	rotate_limit_x -INF +INF
+	rotate_limit_y -INF +INF
+	rotate_limit_z -INF +INF
+	scale_limit_x -INF +INF
+	scale_limit_y -INF +INF
+	scale_limit_z -INF +INF
+	parent 0
+	child_joints 0
+	instance_list
+	{
+	}
+	segment_scale_compensate 1
+}
+
+JOINT Hips
+{
+	id 2
+	visible 1
+	scale_pivot 0 0 0
+	rotate_pivot 0 0 0
+	min_bound 0 0 0
+	max_bound 0 0 0
+	scale 1 1 1
+	translate 0 1 0
+	rotation_orient 0 0 0 1
+	rotation 0 0 0 1
+	joint_orient 0 0 0 1
+	bind_pose_matrix
+		1 0 0 0
+		0 1 0 0
+		0 0 1 0
+		0 1 0 1
+	rotation_order xyz
+	inherits_transform 1
+	shearing 0 0 0
+	rotate_pivot_translate 0 0 0
+	scale_pivot_translate 0 0 0
+	translate_limit_x -INF +INF
+	translate_limit_y -INF +INF
+	translate_limit_z -INF +INF
+	rotate_limit_x -INF +INF
+	rotate_limit_y -INF +INF
+	rotate_limit_z -INF +INF
+	scale_limit_x -INF +INF
+	scale_limit_y -INF +INF
+	scale_limit_z -INF +INF
+	parent 0
+	child_joints 1
+		3
+	instance_list
+	{
+	}
+	segment_scale_compensate 1
+}
+
+JOINT Spine
+{
+	id 3
+	visible 1
+	scale_pivot 0 0 0
+	rotate_pivot 0 0 0
+	min_bound 0 0 0
+	max_bound 0 0 0
+	scale 1 1 1
+	translate 0 0.3 0
+	rotation_orient 0 0 0 1
+	rotation 0 0 0 1
+	joint_orient 0 0 0 1
+	bind_pose_matrix
+		1 0 0 0
+		0 1 0 0
+		0 0 1 0
+		0 0.3 0 1
+	rotation_order xyz
+	inherits_transform 1
+	shearing 0 0 0
+	rotate_pivot_translate 0 0 0
+	scale_pivot_translate 0 0 0
+	translate_limit_x -INF +INF
+	translate_limit_y -INF +INF
+	translate_limit_z -INF +INF
+	rotate_limit_x -INF +INF
+	rotate_limit_y -INF +INF
+	rotate_limit_z -INF +INF
+	scale_limit_x -INF +INF
+	scale_limit_y -INF +INF
+	scale_limit_z -INF +INF
+	parent 2
+	child_joints 0
+	instance_list
+	{
+	}
+	segment_scale_compensate 1
+}
+
+ANIM_CYCLE Idle
+{
+	num_bones 3
+	start 0
+	end 10
+	num_frames 11
+	fps 30
+	BONE_ANIM 1
+	{
+		0 0 0 1	0 0 0	1 1 1
+		0 0 0 1	0 0 0	1 1 1
+		0 0 0 1	0 0 0	1 1 1
+		0 0 0 1	0 0 0	1 1 1
+		0 0 0 1	0 0 0	1 1 1
+		0 0 0 1	0 0 0	1 1 1
+		0 0 0 1	0 0 0	1 1 1
+		0 0 0 1	0 0 0	1 1 1
+		0 0 0 1	0 0 0	1 1 1
+		0 0 0 1	0 0 0	1 1 1
+		0 0 0 1	0 0 0	1 1 1
+	}
+	BONE_ANIM 2
+	{
+		0 0 0 1	0 1 0	1 1 1
+		0 0 0 1	0 1.005 0	1 1 1
+		0 0 0 1	0 1.01 0	1 1 1
+		0 0 0 1	0 1.015 0	1 1 1
+		0 0 0 1	0 1.02 0	1 1 1
+		0 0 0 1	0 1.02 0	1 1 1
+		0 0 0 1	0 1.015 0	1 1 1
+		0 0 0 1	0 1.01 0	1 1 1
+		0 0 0 1	0 1.005 0	1 1 1
+		0 0 0 1	0 1.0 0	1 1 1
+		0 0 0 1	0 1 0	1 1 1
+	}
+	BONE_ANIM 3
+	{
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+	}
+}
+
+ANIM_CYCLE Walk
+{
+	num_bones 3
+	start 0
+	end 10
+	num_frames 11
+	fps 30
+	BONE_ANIM 1
+	{
+		0 0 0 1	0 0 0	1 1 1
+		0 0 0 1	0 0 0.05	1 1 1
+		0 0 0 1	0 0 0.1	1 1 1
+		0 0 0 1	0 0 0.15	1 1 1
+		0 0 0 1	0 0 0.2	1 1 1
+		0 0 0 1	0 0 0.25	1 1 1
+		0 0 0 1	0 0 0.3	1 1 1
+		0 0 0 1	0 0 0.35	1 1 1
+		0 0 0 1	0 0 0.4	1 1 1
+		0 0 0 1	0 0 0.45	1 1 1
+		0 0 0 1	0 0 0.5	1 1 1
+	}
+	BONE_ANIM 2
+	{
+		0 0 0 1	0 1 0	1 1 1
+		0 0 0 1	0 0.99 0	1 1 1
+		0 0 0 1	0 0.98 0	1 1 1
+		0 0 0 1	0 0.99 0	1 1 1
+		0 0 0 1	0 1 0	1 1 1
+		0 0 0 1	0 1.01 0	1 1 1
+		0 0 0 1	0 1 0	1 1 1
+		0 0 0 1	0 0.99 0	1 1 1
+		0 0 0 1	0 0.98 0	1 1 1
+		0 0 0 1	0 0.99 0	1 1 1
+		0 0 0 1	0 1 0	1 1 1
+	}
+	BONE_ANIM 3
+	{
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+		0 0 0 1	0 0.3 0	1 1 1
+	}
+}

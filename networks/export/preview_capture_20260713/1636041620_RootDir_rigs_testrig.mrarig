@@ -1,0 +1,39 @@
+<Rig guid="f1dbca45-c136-425e-891b-e22e8cdaa374" name="1636041620_RootDir_rigs_testrig" RigScale="1.000000">
+  <Joint index="0" name="CharacterWorldSpaceTM" parent="4294967295" BodyPlanTag="CharacterWorldSpaceTM">
+    <OrientationOffset>0.000000, 0.000000, 0.000000, 1.000000</OrientationOffset>
+    <TranslationOffset>0.000000, 0.000000, 0.000000</TranslationOffset>
+    <Translation>0.000000, 0.000000, 0.000000</Translation>
+    <Rotation>0.000000, 0.000000, 0.000000, 1.000000</Rotation>
+    <PostOrientationOffset>0.000000, 0.000000, 0.000000, 1.000000</PostOrientationOffset>
+  </Joint>
+  <Joint index="1" name="Hips" parent="0" BodyPlanTag="Hips">
+    <OrientationOffset>0.000000, 0.000000, 0.000000, 1.000000</OrientationOffset>
+    <TranslationOffset>0.000000, 0.000000, 0.000000</TranslationOffset>
+    <Translation>0.000000, 1.000000, 0.000000</Translation>
+    <Rotation>0.000000, 0.000000, 0.000000, 1.000000</Rotation>
+    <PostOrientationOffset>0.000000, 0.000000, 0.000000, 1.000000</PostOrientationOffset>
+  </Joint>
+  <Joint index="2" name="Spine" parent="1" BodyPlanTag="Spine">
+    <OrientationOffset>0.000000, 0.000000, 0.000000, 1.000000</OrientationOffset>
+    <TranslationOffset>0.000000, 0.000000, 0.000000</TranslationOffset>
+    <Translation>0.000000, 0.300000, 0.000000</Translation>
+    <Rotation>0.000000, 0.000000, 0.000000, 1.000000</Rotation>
+    <PostOrientationOffset>0.000000, 0.000000, 0.000000, 1.000000</PostOrientationOffset>
+  </Joint>
+  <Joint index="3" name="Trajectory" parent="0" BodyPlanTag="Trajectory">
+    <OrientationOffset>0.000000, 0.000000, 0.000000, 1.000000</OrientationOffset>
+    <TranslationOffset>0.000000, 0.000000, 0.000000</TranslationOffset>
+    <Translation>0.000000, 0.000000, 0.000000</Translation>
+    <Rotation>0.000000, 0.000000, 0.000000, 1.000000</Rotation>
+    <PostOrientationOffset>0.000000, 0.000000, 0.000000, 1.000000</PostOrientationOffset>
+  </Joint>
+  <hipIndex>0</hipIndex>
+  <trajectoryIndex>0</trajectoryIndex>
+  <orientationQuat>0.000000, 0.000000, 0.000000, 1.000000</orientationQuat>
+  <positionVec>0.000000, 0.000000, 0.000000</positionVec>
+  <rigSourceFileName>
+    <![CDATA[$(RootDir)\rigs\testRig.mcarig]]>
+  </rigSourceFileName>
+  <rigRetargetScale>1.000000</rigRetargetScale>
+  <mirrorPlane>2</mirrorPlane>
+</Rig>

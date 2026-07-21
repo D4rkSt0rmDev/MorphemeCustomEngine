@@ -1,0 +1,6 @@
+{
+  "enabledMcpjsonServers": [
+    "morpheme-connect"
+  ],
+  "enableAllProjectMcpServers": true
+}

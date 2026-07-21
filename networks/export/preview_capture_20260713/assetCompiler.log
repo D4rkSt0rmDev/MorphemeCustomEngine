@@ -1,0 +1,13 @@
+ GUID '3d323104-ca60-45c9-b182-93ae906b721b' for item 'Controller' generated id 0x2067906a.
+ GUID 'f1dbca45-c136-425e-891b-e22e8cdaa374' for item '1636041620_RootDir_rigs_testrig' generated id 0x7d9f3873.
+XMD Info : loading "C:\Users\admcc\MorphemeCustomEngine\networks\source\testAnims.xmd"
+Animation file '$(RootDir)\source\testAnims.xmd' NSA compiled with number of sections (frame, channel) = 1, 1
+Animation file '$(RootDir)\source\testAnims.xmd' NSA compiled with number of sections (frame, channel) = 1, 1
+Animation file '$(RootDir)\source\testAnims.xmd' take 'Idle' compiled into binary 'testAnims_Idle_c7d83790.nsa' @ -1.0 bytes/bone/sec 
+ GUID '633db8f3-6b52-f7e5-815b-11f37d9f3873' for item 'rigToAnimMap' generated id 0x196c308b.
+ GUID '83010059-9745-4daa-AE2A-115094D22118' for item 'SimpleAnimRuntimeIDtoFilenameLookup' generated id 0x3b6c719a.
+ GUID 'DefaultDiscreteEventTrack:0x95e1ebd2' for item 'DefaultDiscreteEventTrack' generated id 0x2427612b.
+ GUID 'fa4df5af-a13b-40e2-95e8-02904a576db7' for item 'assetManagerNetwork' generated id 0x3c3007de.
+ GUID 'BundleCompilerList' for item 'BundleCompilerList' generated id 0x165576be.
+Asset processor success
+Asset compiler succeeded (rc=1)

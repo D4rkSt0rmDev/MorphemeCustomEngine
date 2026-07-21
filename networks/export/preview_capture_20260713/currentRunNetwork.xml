@@ -1,0 +1,50 @@
+<NetworkDefinition guid="fa4df5af-a13b-40e2-95e8-02904a576db7" name="assetManagerNetwork">
+  <networkWorldForwardVector>1.000000, 0.000000, 0.000000</networkWorldForwardVector>
+  <networkWorldRightVector>0.000000, 0.000000, 1.000000</networkWorldRightVector>
+  <networkWorldUpVector>0.000000, 1.000000, 0.000000</networkWorldUpVector>
+  <Node name="mainNetwork" networkID="0" downstreamParentID="4294967295" typeID="9" persistent="true">
+    <DataBlock length="0" elements="0"/>
+  </Node>
+  <Node name="ControlParameters|scale" networkID="1" downstreamParentID="4294967295" typeID="20" persistent="true" downstreamMultiplyConnected="true">
+    <DataBlock length="4" elements="1">
+      <DataElement type="float" index="0" bytes="4" description="DefaultValue_0">00,00,80,3f,</DataElement>
+    </DataBlock>
+  </Node>
+  <Node name="AnimationSourceNode" networkID="2" downstreamParentID="3" typeID="104">
+    <DataBlock length="34" elements="13">
+      <DataElement type="AnimationId" index="0" bytes="4" description="AnimIndex">00,00,00,00,</DataElement>
+      <DataElement type="bool" index="1" bytes="1" description="GenerateAnimationDeltas">00,</DataElement>
+      <DataElement type="bool" index="2" bytes="1" description="Loop">00,</DataElement>
+      <DataElement type="bool" index="3" bytes="1" description="PlayBackwards">00,</DataElement>
+      <DataElement type="bool" index="4" bytes="1" description="PreComputeSyncEventTracks">00,</DataElement>
+      <DataElement type="bool" index="5" bytes="1" description="DefaultClip_1">01,</DataElement>
+      <DataElement type="float" index="6" bytes="4" description="ClipStartFraction_1">00,00,00,00,</DataElement>
+      <DataElement type="float" index="7" bytes="4" description="ClipEndFraction_1">00,00,80,3f,</DataElement>
+      <DataElement type="int" index="8" bytes="4" description="StartEventIndex_1">00,00,00,00,</DataElement>
+      <DataElement type="bool" index="9" bytes="1" description="DefaultClip_2">01,</DataElement>
+      <DataElement type="float" index="10" bytes="4" description="ClipStartFraction_2">00,00,00,00,</DataElement>
+      <DataElement type="float" index="11" bytes="4" description="ClipEndFraction_2">00,00,80,3f,</DataElement>
+      <DataElement type="int" index="12" bytes="4" description="StartEventIndex_2">00,00,00,00,</DataElement>
+    </DataBlock>
+  </Node>
+  <Node name="RetargetNode" networkID="3" downstreamParentID="4" typeID="161">
+    <DataBlock length="13" elements="4">
+      <DataElement type="NetworkNodeId" index="0" bytes="4" description="SourceNodeID">02,00,00,00,</DataElement>
+      <DataElement type="uint" index="1" bytes="4" description="InputAnimSetIndex_1">00,00,00,00,</DataElement>
+      <DataElement type="uint" index="2" bytes="4" description="InputAnimSetIndex_2">00,00,00,00,</DataElement>
+      <DataElement type="bool" index="3" bytes="1" description="AssetManagerExport">01,</DataElement>
+    </DataBlock>
+  </Node>
+  <Node name="ScaleCharacterNode" networkID="4" downstreamParentID="0" typeID="162">
+    <DataBlock length="8" elements="2">
+      <DataElement type="NetworkNodeId" index="0" bytes="4" description="SourceNodeID">03,00,00,00,</DataElement>
+      <DataElement type="uint" index="1" bytes="4" description="ScaleMessageID">02,00,00,00,</DataElement>
+    </DataBlock>
+  </Node>
+  <Message name="UpdateRetargetOffsets" messageTypeID="102" messageID="0"/>
+  <Message name="UpdateRetargetScale" messageTypeID="103" messageID="1"/>
+  <Message name="ScaleRig" messageTypeID="104" messageID="2"/>
+  <rootNodeNetworkID>4</rootNodeNetworkID>
+  <AnimLibraryRef refGUID="1ee373fb-0bd4-4850-be62-a390d2bfcd32" filename="assetManagerNetworkExport_Library.xml"/>
+  <MessagePresetLibraryRef refGUID="17d517a8-89e4-4dc1-bd8c-8d31bc044457" filename="assetManagerNetworkExport_Presets.xml"/>
+</NetworkDefinition>

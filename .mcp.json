@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "morpheme-connect": {
+      "command": "node",
+      "args": ["tools/mcp-connect/server.js"]
+    }
+  }
+}

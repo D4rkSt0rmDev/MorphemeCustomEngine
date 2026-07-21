@@ -1,0 +1,31 @@
+<NetworkDefinition guid="00000000-0000-0000-0000-000000000001" name="mcn2nmbTest">
+  <networkWorldForwardVector>1.000000, 0.000000, 0.000000</networkWorldForwardVector>
+  <networkWorldRightVector>0.000000, 0.000000, 1.000000</networkWorldRightVector>
+  <networkWorldUpVector>0.000000, 1.000000, 0.000000</networkWorldUpVector>
+  <Node name="mainNetwork" networkID="0" downstreamParentID="4294967295" typeID="9" persistent="true">
+    <DataBlock/>
+  </Node>
+  <Node name="ControlParameters|scale" networkID="1" downstreamParentID="4294967295" typeID="20" persistent="true">
+    <DataBlock>
+      <DataElement type="float" description="DefaultValue_0">00,00,80,3f,</DataElement>
+    </DataBlock>
+  </Node>
+  <Node name="AnimationSourceNode" networkID="2" downstreamParentID="0" typeID="104">
+    <DataBlock>
+      <DataElement type="AnimationId" description="AnimIndex">00,00,00,00,</DataElement>
+      <DataElement type="bool" description="GenerateAnimationDeltas">00,</DataElement>
+      <DataElement type="bool" description="Loop">00,</DataElement>
+      <DataElement type="bool" description="PlayBackwards">00,</DataElement>
+      <DataElement type="bool" description="PreComputeSyncEventTracks">00,</DataElement>
+      <DataElement type="bool" description="DefaultClip_1">01,</DataElement>
+      <DataElement type="float" description="ClipStartFraction_1">00,00,00,00,</DataElement>
+      <DataElement type="float" description="ClipEndFraction_1">00,00,80,3f,</DataElement>
+      <DataElement type="int" description="StartEventIndex_1">00,00,00,00,</DataElement>
+      <DataElement type="bool" description="DefaultClip_2">01,</DataElement>
+      <DataElement type="float" description="ClipStartFraction_2">00,00,00,00,</DataElement>
+      <DataElement type="float" description="ClipEndFraction_2">00,00,80,3f,</DataElement>
+      <DataElement type="int" description="StartEventIndex_2">00,00,00,00,</DataElement>
+    </DataBlock>
+  </Node>
+  <rootNodeNetworkID>2</rootNodeNetworkID>
+</NetworkDefinition>

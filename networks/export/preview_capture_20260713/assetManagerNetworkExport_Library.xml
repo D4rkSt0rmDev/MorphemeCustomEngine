@@ -1,0 +1,22 @@
+<AnimationLibrary guid="1ee373fb-0bd4-4850-be62-a390d2bfcd32" name="AssetManagerLibrary">
+  <AnimationSet index="0" name="MaleCharacter">
+    <AnimationEntry index="0" format="nsa" options="">
+      <animFile>$(RootDir)\source\testAnims.xmd</animFile>
+      <takeFile>C:\Users\admcc\MorphemeCustomEngine\networks\source\markup\testAnims.xmd.xml</takeFile>
+      <take>Idle</take>
+      <syncTrack></syncTrack>
+    </AnimationEntry>
+    <RigRef refGUID="f1dbca45-c136-425e-891b-e22e8cdaa374" filename="1636041620_RootDir_rigs_testrig.mrarig" refName="1636041620_RootDir_rigs_testrig"/>
+    <CharacterControllerRef refGUID="3d323104-ca60-45c9-b182-93ae906b721b" filename="1636041620_RootDir_rigs_testrig.mrctrl" refName="Controller"/>
+  </AnimationSet>
+  <AnimationSet index="1" name="MaleCharacter">
+    <AnimationEntry index="0" format="nsa" options="">
+      <animFile>$(RootDir)\source\testAnims.xmd</animFile>
+      <takeFile>C:\Users\admcc\MorphemeCustomEngine\networks\source\markup\testAnims.xmd.xml</takeFile>
+      <take>Idle</take>
+      <syncTrack></syncTrack>
+    </AnimationEntry>
+    <RigRef refGUID="f1dbca45-c136-425e-891b-e22e8cdaa374" filename="1636041620_RootDir_rigs_testrig.mrarig" refName="1636041620_RootDir_rigs_testrig"/>
+    <CharacterControllerRef refGUID="3d323104-ca60-45c9-b182-93ae906b721b" filename="1636041620_RootDir_rigs_testrig.mrctrl" refName="Controller"/>
+  </AnimationSet>
+</AnimationLibrary>

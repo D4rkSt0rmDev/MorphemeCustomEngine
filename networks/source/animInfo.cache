@@ -1,0 +1,6 @@
+<AnimInfoList>
+  <AnimInfoXML animName="C:\Users\admcc\MorphemeCustomEngine\networks\source\testAnims.xmd" validDate="134283850882055607">
+    <AnimTakeXML duration="0.333333" fps="30.000000" name="Idle"/>
+    <AnimTakeXML duration="0.333333" fps="30.000000" name="Walk"/>
+  </AnimInfoXML>
+</AnimInfoList>
