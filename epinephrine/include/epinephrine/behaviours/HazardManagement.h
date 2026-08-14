@@ -4,11 +4,10 @@
 // arbitration shared by Brace and FreeFall (ported, in simplified form, from
 // the HazardManagement module implementation).
 //
-// Deviation note: the reference's HazardManagement also owns GrabDetection,
-// Grab, FreeFallManagement and ShieldManagement as children. Only
-// ImpactPredictor (sensing), HazardResponse (brace packaging + instability
-// prep) and BraceChooser (which leg should brace) are ported here;
-// FreeFall/Grab/Shield will be added as further children once they exist.
+// Deviation note: the reference's HazardManagement also owns GrabDetection
+// and Grab as children (not ported here). Ported children: ImpactPredictor
+// (sensing), HazardResponse (brace packaging + instability prep), BraceChooser
+// (which leg should brace), FreeFallManagement and ShieldManagement.
 //
 // The potentialEnvironmentHazards patch set is populated by the engine (a
 // PhysX scene query outside the eph:: layer, see EphCharacterSystem) once
@@ -21,6 +20,7 @@
 #include "epinephrine/behaviours/FreeFallManagement.h"
 #include "epinephrine/behaviours/HazardResponse.h"
 #include "epinephrine/behaviours/ImpactPredictor.h"
+#include "epinephrine/behaviours/ShieldManagement.h"
 
 namespace eph
 {
@@ -58,6 +58,7 @@ public:
     m_hazardResponse(moduleCon),
     m_braceChooser(moduleCon),
     m_freeFallManagement(moduleCon),
+    m_shieldManagement(moduleCon),
     m_owner(0)
   {
   }
@@ -65,7 +66,7 @@ public:
   // Module API
   void clearAllData() override { data = Data(); }
   void entry() override {}
-  int32_t getNumChildren() const override { return 4; }
+  int32_t getNumChildren() const override { return 5; }
   Module* getChild(int32_t index) const override;
   const char* getChildName(int32_t index) const override;
   const Module* getOwner() const override;
@@ -89,6 +90,7 @@ public:
   HazardResponse m_hazardResponse;
   BraceChooser m_braceChooser;
   FreeFallManagement m_freeFallManagement;
+  ShieldManagement m_shieldManagement;
 
   MyNetwork* m_owner;
 };

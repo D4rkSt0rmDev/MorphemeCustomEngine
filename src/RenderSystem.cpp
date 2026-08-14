@@ -1,6 +1,10 @@
 #include "RenderSystem.h"
 #include <iostream>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
 #include <vector>
 
 #ifndef NOMINMAX
@@ -321,9 +325,51 @@ void RenderSystem::UpdateCamera(float dt)
     m_lastMouseX = mx;
     m_lastMouseY = my;
 
+    // Debug/verification overrides (CE_CAM_POS="x,y,z" / CE_CAM_YAW / CE_CAM_PITCH) - frame
+    // captures for visual checks (see CE_SCREENSHOT in EndFrame). Applied every frame so they
+    // win over mouse/keyboard movement in either camera mode.
+    static const char* envPos = std::getenv("CE_CAM_POS");
+    static const float envYawF = std::getenv("CE_CAM_YAW") ? (float)std::atof(std::getenv("CE_CAM_YAW")) : -999.0f;
+    static const float envPitchF = std::getenv("CE_CAM_PITCH") ? (float)std::atof(std::getenv("CE_CAM_PITCH")) : -999.0f;
+
+    // CE_CAM_FOLLOW=1: orbit the follow target (the character - GameLoop feeds it every frame
+    // via SetFollowTarget) at CE_CAM_DIST/YAW/PITCH, in either camera mode. Without this a
+    // fixed CE_CAM_POS loses the character as soon as it steps away, which is exactly when the
+    // interesting frames happen (push recovery). CE_CAM_POS is ignored while following.
+    static const bool envFollow = std::getenv("CE_CAM_FOLLOW") != nullptr;
+    if (envFollow)
+    {
+        m_camera.yaw = (envYawF > -900.0f) ? envYawF : -135.0f;
+        m_camera.pitch = (envPitchF > -900.0f) ? envPitchF : -10.0f;
+        const float dist = std::getenv("CE_CAM_DIST") ? (float)std::atof(std::getenv("CE_CAM_DIST")) : 3.5f;
+        float f[3];
+        m_camera.GetForward(f);
+        const float target[3] = { m_follow[0], m_follow[1] + 0.3f, m_follow[2] };
+        for (int i = 0; i < 3; ++i)
+            m_camera.position[i] = target[i] - f[i] * dist;
+        return;
+    }
+
+    if (envPos)
+    {
+        float px = 0.0f, py = 0.0f, pz = 0.0f;
+        if (std::sscanf(envPos, "%f,%f,%f", &px, &py, &pz) == 3)
+        {
+            m_camera.position[0] = px;
+            m_camera.position[1] = py;
+            m_camera.position[2] = pz;
+        }
+    }
+    if (envYawF > -900.0f) m_camera.yaw = envYawF;
+    if (envPitchF > -900.0f) m_camera.pitch = envPitchF;
+
     // Third-person: orbit the follow target; the character consumes WASD.
     if (m_camMode == CameraMode::ThirdPerson)
     {
+        // Debug/verification override (CE_CAM_DIST).
+        static const float envDist = std::getenv("CE_CAM_DIST") ? (float)std::atof(std::getenv("CE_CAM_DIST")) : -1.0f;
+        if (envDist > 0.0f) m_orbitDist = envDist;
+
         if (!io.WantCaptureMouse)
         {
             m_orbitDist -= io.MouseWheel * 0.6f;
@@ -516,6 +562,11 @@ void RenderSystem::DrawScene(physx::PxScene* scene)
         physx::PxRigidActor* actor = actors[i]->is<physx::PxRigidActor>();
         if (!actor) continue;
 
+        // Actors whose skin is being drawn instead (see SetHiddenActors): their collision
+        // proxies would just sit inside/through the mesh.
+        if (IsHidden(actor))
+            continue;
+
         bool dynamic = false, kinematic = false;
         if (physx::PxRigidDynamic* dyn = actor->is<physx::PxRigidDynamic>())
         {
@@ -544,6 +595,41 @@ void RenderSystem::DrawScene(physx::PxScene* scene)
             DrawShape(shapes[s], pose);
         }
     }
+}
+
+bool RenderSystem::IsHidden(const physx::PxRigidActor* actor) const
+{
+    for (const physx::PxRigidActor* hidden : m_hiddenActors)
+    {
+        if (hidden == actor)
+            return true;
+    }
+    return false;
+}
+
+void RenderSystem::DrawMesh(
+    const float* positions, const float* normals, size_t numVertices,
+    const uint32_t* indices, size_t numIndices, const float rgb[3])
+{
+    if (!positions || !indices || numVertices == 0 || numIndices < 3)
+        return;
+
+    glEnable(GL_LIGHTING);
+    const float diffuse[4] = { rgb[0], rgb[1], rgb[2], 1.0f };
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, diffuse);
+    glColor4f(rgb[0], rgb[1], rgb[2], 1.0f);
+
+    glEnableClientState(GL_VERTEX_ARRAY);
+    glVertexPointer(3, GL_FLOAT, 0, positions);
+    if (normals)
+    {
+        glEnableClientState(GL_NORMAL_ARRAY);
+        glNormalPointer(GL_FLOAT, 0, normals);
+    }
+    glDrawElements(GL_TRIANGLES, (GLsizei)numIndices, GL_UNSIGNED_INT, indices);
+    if (normals)
+        glDisableClientState(GL_NORMAL_ARRAY);
+    glDisableClientState(GL_VERTEX_ARRAY);
 }
 
 void RenderSystem::DrawSkeleton(const float* jointWorldPos, const int32_t* parentIndices, size_t numJoints)
@@ -575,6 +661,101 @@ void RenderSystem::EndFrame()
 {
     ImGui::Render();
     ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
+
+    // Frame capture hook (verification/debug): CE_SCREENSHOT=<path.bmp> dumps the framebuffer
+    // just before the swap, at the frames given by CE_SCREENSHOT_FRAME (default 60). That can be
+    // a single frame ("120"), a comma-separated list ("600,620,660") or a range
+    // "first:step:count" ("600:10:12") - with more than one frame the frame number is appended to
+    // the file stem (shot.bmp -> shot_600.bmp), so a single run yields a whole sequence (needed
+    // to see motion: jitter/gait/foot slide are invisible in one still).
+    // Combine with CE_BALANCE_TEST=1 for a self-terminating run.
+    static int s_frameCounter = 0;
+    if (const char* shotPath = std::getenv("CE_SCREENSHOT"))
+    {
+        static const std::vector<int> shotFrames = []
+        {
+            std::vector<int> frames;
+            const char* e = std::getenv("CE_SCREENSHOT_FRAME");
+            if (!e) { frames.push_back(60); return frames; }
+            int first = 0, step = 0, count = 0;
+            if (std::sscanf(e, "%d:%d:%d", &first, &step, &count) == 3)
+            {
+                for (int i = 0; i < count; ++i) frames.push_back(first + i * step);
+                return frames;
+            }
+            for (const char* p = e; p && *p; )
+            {
+                frames.push_back(std::atoi(p));
+                const char* comma = std::strchr(p, ',');
+                p = comma ? comma + 1 : nullptr;
+            }
+            if (frames.empty()) frames.push_back(60);
+            return frames;
+        }();
+
+        bool wanted = false;
+        for (int f : shotFrames) { if (f == s_frameCounter) { wanted = true; break; } }
+        if (wanted)
+        {
+            // One file per frame when a sequence was asked for: "<stem>_<frame><ext>".
+            std::string outPath = shotPath;
+            if (shotFrames.size() > 1)
+            {
+                const size_t dot = outPath.find_last_of('.');
+                const std::string suffix = "_" + std::to_string(s_frameCounter);
+                outPath = (dot == std::string::npos) ? outPath + suffix
+                                                     : outPath.substr(0, dot) + suffix + outPath.substr(dot);
+            }
+            GLint vp[4] = { 0, 0, 0, 0 };
+            glGetIntegerv(GL_VIEWPORT, vp);
+            const int w = vp[2], h = vp[3];
+            if (w > 0 && h > 0)
+            {
+                std::vector<unsigned char> px((size_t)w * (size_t)h * 3);
+                glReadPixels(0, 0, w, h, GL_RGB, GL_UNSIGNED_BYTE, px.data());
+                // 24-bit BMP (BGR, bottom-up rows - glReadPixels is already bottom-up).
+                const uint32_t rowSize = ((uint32_t)w * 3u + 3u) & ~3u;
+                const uint32_t imgSize = rowSize * (uint32_t)h;
+                const uint32_t fileSize = 54 + imgSize;
+                unsigned char header[54] = { 'B', 'M' };
+                auto put32 = [&header](int off, uint32_t v)
+                {
+                    header[off] = (unsigned char)(v & 0xFF);
+                    header[off + 1] = (unsigned char)((v >> 8) & 0xFF);
+                    header[off + 2] = (unsigned char)((v >> 16) & 0xFF);
+                    header[off + 3] = (unsigned char)((v >> 24) & 0xFF);
+                };
+                put32(2, fileSize);
+                put32(10, 54);
+                put32(14, 40);
+                put32(18, (uint32_t)w);
+                put32(22, (uint32_t)h);
+                header[26] = 1; header[28] = 24;
+                put32(34, imgSize);
+                if (FILE* f = std::fopen(outPath.c_str(), "wb"))
+                {
+                    std::fwrite(header, 1, 54, f);
+                    std::vector<unsigned char> row(rowSize, 0);
+                    for (int y = 0; y < h; ++y)
+                    {
+                        const unsigned char* src = &px[(size_t)y * (size_t)w * 3];
+                        for (int x = 0; x < w; ++x)
+                        {
+                            row[(size_t)x * 3 + 0] = src[(size_t)x * 3 + 2]; // B
+                            row[(size_t)x * 3 + 1] = src[(size_t)x * 3 + 1]; // G
+                            row[(size_t)x * 3 + 2] = src[(size_t)x * 3 + 0]; // R
+                        }
+                        std::fwrite(row.data(), 1, rowSize, f);
+                    }
+                    std::fclose(f);
+                    std::printf("[RenderSystem] screenshot frame %d -> %s (%dx%d)\n",
+                        s_frameCounter, outPath.c_str(), w, h);
+                }
+            }
+        }
+    }
+    ++s_frameCounter;
+
     glfwSwapBuffers(m_window);
 }
 

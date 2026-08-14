@@ -16,6 +16,7 @@
 #include "epinephrine/core/Module.h"
 #include "epinephrine/behaviours/BalanceBehaviourInterface.h" // for BodyPoseData
 #include "epinephrine/behaviours/BehaviourTypes.h"
+#include "epinephrine/behaviours/RandomLook.h" // for RandomLook::Params
 #include "epinephrine/behaviours/WritheParameters.h"
 
 namespace eph
@@ -55,6 +56,9 @@ public:
     float spinesFrequency[NetworkConstants::networkMaxNumSpines] = { 15.0f }; ///< Hz
     bool spinesBasedOnDefaultPose[NetworkConstants::networkMaxNumSpines] = { true };
     float importanceSpine[NetworkConstants::networkMaxNumSpines] = { 1.0f };
+
+    // Head "writhe" in the reference is random glancing driven through the RandomLook module.
+    float importanceHead[NetworkConstants::networkMaxNumHeads] = { 1.0f };
   };
 
   WritheBehaviourInterface(ModuleCon* moduleCon) : Module(moduleCon), m_owner(0) {}
@@ -84,6 +88,9 @@ public:
     float legsParamsImportance[NetworkConstants::networkMaxNumLegs] = {};
     WritheParameters spinesParams[NetworkConstants::networkMaxNumSpines];
     float spinesParamsImportance[NetworkConstants::networkMaxNumSpines] = {};
+    // Head writhe: random glance parameters for the RandomLook module.
+    RandomLook::Params randomLookParameters;
+    float randomLookParametersImportance = 0.0f;
   };
 
   Params params;

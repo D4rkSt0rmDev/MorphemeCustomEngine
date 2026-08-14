@@ -151,6 +151,8 @@ void FreeFallManagement::entry()
 void FreeFallManagement::update(float timeStep, DebugInterface* pDebugDrawInst)
 {
   out.spineRotationRequestImportance = 0.0f;
+  out.armsSpinRotationRequestImportance = 0.0f;
+  out.legsSpinRotationRequestImportance = 0.0f;
   out.focalCentreImportance = 0.0f;
   out.isInFreefallImportance = 0.0f;
 
@@ -174,6 +176,19 @@ void FreeFallManagement::update(float timeStep, DebugInterface* pDebugDrawInst)
   spineRequest.imminence = imminence;
   out.spineRotationRequest = spineRequest;
   out.spineRotationRequestImportance = importance;
+
+  // Windmill/pedal requests for the spin modules: same reorientation, scaled by the authored
+  // per-limb-type amounts (0 by default, so the requests carry zero rotation unless a game
+  // turns them up - matches the reference, which also emits them unconditionally).
+  RotationRequest armsRequest(rotRequired * params.armsAmount, SCALING_SOURCE);
+  armsRequest.imminence = imminence;
+  out.armsSpinRotationRequest = armsRequest;
+  out.armsSpinRotationRequestImportance = importance;
+
+  RotationRequest legsRequest(rotRequired * params.legsAmount, SCALING_SOURCE);
+  legsRequest.imminence = imminence;
+  out.legsSpinRotationRequest = legsRequest;
+  out.legsSpinRotationRequestImportance = importance;
 
   const Vector3 lookTarget = getLookTarget(*this);
   TargetRequest lookRequest(lookTarget, SCALING_SOURCE);

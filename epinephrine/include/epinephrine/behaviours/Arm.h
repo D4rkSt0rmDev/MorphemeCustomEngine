@@ -8,6 +8,8 @@
 #include "epinephrine/core/DimensionalScaling.h"
 #include "epinephrine/behaviours/ArmBrace.h"
 #include "epinephrine/behaviours/ArmPose.h"
+#include "epinephrine/behaviours/ArmReachForWorld.h"
+#include "epinephrine/behaviours/ArmSpin.h"
 #include "epinephrine/behaviours/ArmStandingSupport.h"
 #include "epinephrine/behaviours/ArmStep.h"
 #include "epinephrine/behaviours/ArmWrithe.h"
@@ -31,7 +33,7 @@ public:
   // Module API
   void clearAllData() override;
   void entry() override;
-  int32_t getNumChildren() const override { return 5; }
+  int32_t getNumChildren() const override { return 7; }
   Module* getChild(int32_t index) const override;
   const char* getChildName(int32_t index) const override;
   const Module* getOwner() const override;
@@ -121,14 +123,17 @@ public:
   ArmStandingSupport m_standingSupport;
   ArmStep m_step;
   ArmWrithe m_writhe;
+  ArmSpin m_spin;
+  ArmReachForWorld m_reachForWorld;
 
   MyNetwork* m_owner;
 
 private:
-  // priority(pose.controlLowImp, brace.control, standingSupport.control, step.control,
-  // writhe.control, pose.controlHighImp) (standingSupport takes the wtaSittingStepStandingSupport
-  // slot of the original junction, brace takes the wtaBracePlacementSitting slot; the remaining
-  // priority sources - spin/swing/placement/holdingSupport/reachForWorld/reachForBodyPart/
+  // priority(pose.controlLowImp, spin.control, brace.control, standingSupport.control,
+  // step.control, reachForWorld.control, writhe.control, pose.controlHighImp) (spin takes the
+  // wtaSpinSwing slot of the original junction, standingSupport takes the
+  // wtaSittingStepStandingSupport slot, brace takes the wtaBracePlacementSitting slot; the
+  // remaining priority sources - swing/aim/placement/holdingSupport/reachForBodyPart/
   // reachReaction - are other arm child modules, ported in later stages)
   Junction* m_controlJunction;
 };

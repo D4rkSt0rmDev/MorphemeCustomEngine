@@ -56,6 +56,12 @@ public:
     Type     type = kBox;
     Vector3  dimensions = Vector3(Vector3::InitZero);
     Matrix34 localPose = Matrix34(Matrix34::kIdentity); // relative to the part frame
+    // False only for secondary shape elements (PartDef::extraShapes) that the asset authors
+    // heavily overlapping their neighbours (AnimMan spine_03's upper-chest capsule): they
+    // still collide with the environment, but not with the rig's own parts, so they don't
+    // disturb the tuned dynamics - matching what such garnish capsules do via UE's own
+    // per-asset collision matrix.
+    bool     collideWithRigParts = true;
   };
 
   struct PartDef
@@ -64,10 +70,21 @@ public:
     int32_t     parentIndex = -1;                                 // -1 for the root
     Matrix34    localBindPose = Matrix34(Matrix34::kIdentity);    // relative to the parent part
     PartShape   shape;
+    // Additional collision shapes attached to the same actor (e.g. bodies whose PhysicsAsset
+    // authors more than one shape element - AnimMan's spine_03 has a second, upper-chest
+    // capsule). Empty for the common single-shape part; RigPhysX::build attaches them with the
+    // same material/filter setup as the primary shape.
+    std::vector<PartShape> extraShapes;
     float       mass = 1.0f;
     float       staticFriction = 0.9f;
     float       dynamicFriction = 0.85f;
     float       restitution = 0.05f;
+    // Per-body solver properties (RigPhysX.cpp's kLinearDamping/kAngularDamping defaults keep
+    // the hand-authored rig's behaviour; data-driven rigs can override them, e.g. from a
+    // PhysicsAsset .t3d - see AnimManRig.h).
+    float       linearDamping = 0.1f;
+    float       angularDamping = 0.2f;
+    bool        useCCD = false;
   };
 
   /// Builds the default humanoid definition.
@@ -85,6 +102,15 @@ public:
 
   /// Extra per-part data used by RigPhysX::build (not part of the RigDef interface).
   const PartDef& getPartDef(uint32_t index) const { return m_parts[index]; }
+
+  // Strength -> torque conversion radii used by RigPhysX::build for every joint drive:
+  // torque = strength * combinedMass * radius^2 (the equivalence morpheme's gravity
+  // compensation uses for its torque clamp). The defaults (spring 0.4 / damping 0.2) are what
+  // the default rig's balance was tuned with; rigs with different proportions/mass
+  // distribution (e.g. AnimMan, tuned to 0.5 for the spring) can override them. The
+  // CE_DRV_RADIUS_K / CE_DRV_RADIUS_D env vars still take precedence over these.
+  float driveSpringRadius = 0.4f;
+  float driveDampingRadius = 0.2f;
 
 protected:
 

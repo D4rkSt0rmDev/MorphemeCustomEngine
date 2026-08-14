@@ -20,8 +20,11 @@ Head::Head(ModuleCon* moduleCon) :
   m_support(moduleCon),
   m_eyes(moduleCon),
   m_point(moduleCon),
+  m_dodge(moduleCon),
+  m_avoid(moduleCon),
   m_owner(0),
-  m_controlJunction(0)
+  m_controlJunction(0),
+  m_averageJunction(0)
 {
 }
 
@@ -31,6 +34,10 @@ Head::~Head()
   if (m_controlJunction)
   {
     m_controlJunction->destroy();
+  }
+  if (m_averageJunction)
+  {
+    m_averageJunction->destroy();
   }
 }
 
@@ -43,14 +50,21 @@ void Head::create(MyNetwork* owner, int childIndex)
   m_support.create(this, childIndex);
   m_eyes.create(this, childIndex);
   m_point.create(this, childIndex);
+  m_dodge.create(this, childIndex);
+  m_avoid.create(this, childIndex);
 
-  // out.control = priority(pose.controlLowImp, support.control, average(point.control, dodge.control,
-  // avoid.control), aim.control, pose.controlHighImp) in the reference. dodge/avoid/aim aren't ported
-  // (Brace/Cushion/Aim behaviours), so point stands in directly for that average slot.
+  // out.control = priority(pose.controlLowImp, support.control, average(point.control,
+  // dodge.control, avoid.control), pose.controlHighImp) (aim.control sits between support and
+  // the average in the reference junction; the Aim behaviour is not ported)
+  m_averageJunction = Junction::create(3, Junction::average);
+  m_averageJunction->getEdges()[0].reinit((const char*)&m_point.out.control, &m_point.out.controlImportance);
+  m_averageJunction->getEdges()[1].reinit((const char*)&m_dodge.out.control, &m_dodge.out.controlImportance);
+  m_averageJunction->getEdges()[2].reinit((const char*)&m_avoid.out.control, &m_avoid.out.controlImportance);
+
   m_controlJunction = Junction::create(4, Junction::priority);
   m_controlJunction->getEdges()[0].reinit((const char*)&m_pose.out.controlLowImp, &m_pose.out.controlLowImpImportance);
   m_controlJunction->getEdges()[1].reinit((const char*)&m_support.out.control, &m_support.out.controlImportance);
-  m_controlJunction->getEdges()[2].reinit((const char*)&m_point.out.control, &m_point.out.controlImportance);
+  m_controlJunction->getEdges()[2].reinit((const char*)&m_averagedControl, &m_averagedControlImportance);
   m_controlJunction->getEdges()[3].reinit((const char*)&m_pose.out.controlHighImp, &m_pose.out.controlHighImpImportance);
 }
 
@@ -65,26 +79,30 @@ void Head::clearAllData()
 //----------------------------------------------------------------------------------------------------------------------
 Module* Head::getChild(int32_t index) const
 {
-  EPH_ASSERT(index >= 0 && index < 4);
+  EPH_ASSERT(index >= 0 && index < 6);
   switch (index)
   {
   case 0: return (Module*)&m_pose;
   case 1: return (Module*)&m_support;
   case 2: return (Module*)&m_eyes;
-  default: return (Module*)&m_point;
+  case 3: return (Module*)&m_point;
+  case 4: return (Module*)&m_dodge;
+  default: return (Module*)&m_avoid;
   }
 }
 
 //----------------------------------------------------------------------------------------------------------------------
 const char* Head::getChildName(int32_t index) const
 {
-  EPH_ASSERT(index >= 0 && index < 4);
+  EPH_ASSERT(index >= 0 && index < 6);
   switch (index)
   {
   case 0: return "pose";
   case 1: return "support";
   case 2: return "eyes";
-  default: return "point";
+  case 3: return "point";
+  case 4: return "dodge";
+  default: return "avoid";
   }
 }
 
@@ -132,6 +150,10 @@ void Head::update(float timeStep, DebugInterface* pDebugDrawInst)
   m_point.in.targetImportance = m_eyes.out.lookTargetImportance;
   m_point.update(timeStep, pDebugDrawInst);
 
+  m_dodge.update(timeStep, pDebugDrawInst);
+  m_avoid.update(timeStep, pDebugDrawInst);
+
+  m_averagedControlImportance = m_averageJunction->combineAverage(&m_averagedControl);
   out.controlImportance = m_controlJunction->combinePriority(&out.control);
 
   if (pDebugDrawInst)
@@ -164,8 +186,11 @@ void Head::feedback(float EPH_UNUSED(timeStep), DebugInterface* pDebugDrawInst)
 
   m_eyes.feedback(timeStep, pDebugDrawInst);
   m_point.feedback(timeStep, pDebugDrawInst);
-  // NOTE: m_point.feedOut.rootRotationRequest ("help me look" pelvis/spine rotation request) is not
-  // yet consumed anywhere - wiring it into the spine's rotation-request combiner is a follow-up.
+  m_dodge.feedback(timeStep, pDebugDrawInst);
+  m_avoid.feedback(timeStep, pDebugDrawInst);
+  // NOTE: m_point/m_dodge/m_avoid .feedOut.rootRotationRequest/rootTranslationRequest ("help me
+  // look/dodge" chest requests) are not yet consumed anywhere - wiring them into the
+  // spine/upperBody request combiners is a follow-up.
 
   if (pDebugDrawInst)
   {

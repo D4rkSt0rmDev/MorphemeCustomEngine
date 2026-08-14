@@ -1,0 +1,365 @@
+Begin Object Class=/Script/Engine.PhysicsAsset Name="AnimMan_PhysicsAsset" ExportPath="/Script/Engine.PhysicsAsset'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset'"
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_0" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_0'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_1" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_1'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_10" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_10'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_17" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_17'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_18" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_18'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_19" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_19'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_2" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_2'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_20" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_20'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_21" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_21'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_22" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_22'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_23" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_23'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_24" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_24'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_25" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_25'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_3" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_3'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_4" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_4'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_5" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_5'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_6" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_6'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_7" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_7'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_8" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_8'"
+   End Object
+   Begin Object Class=/Script/Engine.PhysicsConstraintTemplate Name="PhysicsConstraintTemplate_9" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_9'"
+   End Object
+   Begin Object Class=/Script/UnrealEd.SceneThumbnailInfo Name="SceneThumbnailInfo_0" ExportPath="/Script/UnrealEd.SceneThumbnailInfo'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SceneThumbnailInfo_0'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_0" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_0'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_1" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_1'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_19" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_19'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_20" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_20'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_21" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_21'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_22" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_22'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_23" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_23'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_24" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_24'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_25" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_25'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_26" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_26'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_27" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_27'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_28" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_28'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_35" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_35'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_36" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_36'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_37" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_37'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_38" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_38'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_39" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_39'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_40" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_40'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_41" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_41'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_42" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_42'"
+   End Object
+   Begin Object Class=/Script/Engine.SkeletalBodySetup Name="SkeletalBodySetup_43" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_43'"
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_0" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_0'"
+      DefaultInstance=(JointName="spine_01",ConstraintBone1="spine_01",ConstraintBone2="pelvis",Pos1=(X=-0.016587,Y=-0.128374,Z=0.000031),PriAxis1=(X=1.000000,Y=0.000000,Z=-0.000000),SecAxis1=(X=-0.000000,Y=1.000000,Z=0.000000),Pos2=(X=10.808413,Y=0.721981,Z=0.000031),PriAxis2=(X=0.797016,Y=0.603958,Z=0.000000),SecAxis2=(X=-0.603958,Y=0.797016,Z=-0.000000),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=50.000000,Swing2LimitDegrees=15.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Limited),TwistLimit=(TwistLimitDegrees=10.000000,TwistMotion=ACM_Locked),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_1" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_1'"
+      DefaultInstance=(JointName="foot_l",ConstraintBone1="foot_l",ConstraintBone2="calf_l",Pos2=(X=-40.196693,Y=-0.000002,Z=0.000004),PriAxis2=(X=0.988054,Y=-0.139910,Z=-0.064618),SecAxis2=(X=0.140663,Y=0.990031,Z=0.007235),ProfileInstance=(ConeLimit=(Swing1Motion=ACM_Locked,Swing2Motion=ACM_Locked),TwistLimit=(TwistMotion=ACM_Locked),AngularDrive=(TwistDrive=(bEnablePositionDrive=True),SwingDrive=(bEnablePositionDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_10" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_10'"
+      DefaultInstance=(JointName="calf_r",ConstraintBone1="calf_r",ConstraintBone2="thigh_r",Pos2=(X=42.572258,Y=0.000001,Z=0.000002),PriAxis2=(X=0.462789,Y=0.884160,Z=0.063940),SecAxis2=(X=-0.885376,Y=0.457434,Z=0.082846),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=60.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Locked),TwistLimit=(TwistMotion=ACM_Locked),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_17" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_17'"
+      DefaultInstance=(JointName="clavicle_l",ConstraintBone1="clavicle_l",ConstraintBone2="spine_03",Pos2=(X=11.883698,Y=2.732088,Z=-3.781984),PriAxis2=(X=0.218699,Y=-0.244922,Z=-0.944555),SecAxis2=(X=-0.188199,Y=0.939226,Z=-0.287115),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=25.000000,Swing2LimitDegrees=25.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Limited),TwistLimit=(TwistLimitDegrees=15.000000,TwistMotion=ACM_Limited),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_18" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_18'"
+      DefaultInstance=(JointName="clavicle_r",ConstraintBone1="clavicle_r",ConstraintBone2="spine_03",Pos2=(X=11.883804,Y=2.732103,Z=3.782001),PriAxis2=(X=-0.218698,Y=0.244923,Z=-0.944555),SecAxis2=(X=0.188200,Y=-0.939226,Z=-0.287116),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=25.000000,Swing2LimitDegrees=25.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Limited),TwistLimit=(TwistLimitDegrees=15.000000,TwistMotion=ACM_Limited),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_19" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_19'"
+      DefaultInstance=(JointName="upperarm_l",ConstraintBone1="upperarm_l",ConstraintBone2="clavicle_l",Pos2=(X=15.784874,Y=-0.000001,Z=0.000046),PriAxis2=(X=0.614625,Y=0.722888,Z=-0.315704),SecAxis2=(X=-0.687384,Y=0.687157,Z=0.235200),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=60.000000,Swing2LimitDegrees=60.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Limited),TwistLimit=(TwistMotion=ACM_Limited),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_2" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_2'"
+      DefaultInstance=(JointName="foot_r",ConstraintBone1="foot_r",ConstraintBone2="calf_r",Pos2=(X=40.196808,Y=-0.000002,Z=-0.000023),PriAxis2=(X=0.988054,Y=-0.139910,Z=-0.064618),SecAxis2=(X=0.140663,Y=0.990031,Z=0.007235),ProfileInstance=(ConeLimit=(Swing1Motion=ACM_Locked,Swing2Motion=ACM_Locked),TwistLimit=(TwistMotion=ACM_Locked),AngularDrive=(TwistDrive=(bEnablePositionDrive=True),SwingDrive=(bEnablePositionDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_20" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_20'"
+      DefaultInstance=(JointName="upperarm_r",ConstraintBone1="upperarm_r",ConstraintBone2="clavicle_r",Pos2=(X=-15.784805,Y=0.000008,Z=-0.000015),PriAxis2=(X=0.614625,Y=0.722888,Z=-0.315704),SecAxis2=(X=-0.687384,Y=0.687157,Z=0.235200),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=60.000000,Swing2LimitDegrees=60.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Limited),TwistLimit=(TwistMotion=ACM_Limited),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_21" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_21'"
+      DefaultInstance=(JointName="lowerarm_l",ConstraintBone1="lowerarm_l",ConstraintBone2="upperarm_l",Pos2=(X=30.339951,Y=0.000000,Z=0.000008),PriAxis2=(X=0.477862,Y=0.858237,Z=0.187288),SecAxis2=(X=-0.869702,Y=0.492223,Z=-0.036554),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=60.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Locked),TwistLimit=(TwistMotion=ACM_Locked),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_22" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_22'"
+      DefaultInstance=(JointName="lowerarm_r",ConstraintBone1="lowerarm_r",ConstraintBone2="upperarm_r",Pos2=(X=-30.340057,Y=0.000004,Z=0.000008),PriAxis2=(X=0.477862,Y=0.858237,Z=0.187288),SecAxis2=(X=-0.869702,Y=0.492223,Z=-0.036554),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=60.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Locked),TwistLimit=(TwistMotion=ACM_Locked),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_23" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_23'"
+      DefaultInstance=(JointName="hand_l",ConstraintBone1="hand_l",ConstraintBone2="lowerarm_l",Pos2=(X=26.975143,Y=-0.000004,Z=-0.000015),PriAxis2=(X=0.999022,Y=0.007194,Z=-0.043616),SecAxis2=(X=0.040686,Y=0.236184,Z=0.970856),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=20.000000,Swing2LimitDegrees=20.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Limited),TwistLimit=(TwistLimitDegrees=20.000000,TwistMotion=ACM_Limited),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_24" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_24'"
+      DefaultInstance=(JointName="hand_r",ConstraintBone1="hand_r",ConstraintBone2="lowerarm_r",Pos2=(X=-26.975250,Y=-0.000031,Z=0.000000),PriAxis2=(X=0.999022,Y=0.007194,Z=-0.043616),SecAxis2=(X=0.040686,Y=0.236184,Z=0.970856),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=20.000000,Swing2LimitDegrees=20.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Limited),TwistLimit=(TwistLimitDegrees=20.000000,TwistMotion=ACM_Limited),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_25" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_25'"
+      DefaultInstance=(JointName="pelvis",ConstraintBone1="pelvis",ConstraintBone2="root",PriAxis1=(X=1.000000,Y=-0.000001,Z=0.000001),SecAxis1=(X=0.000001,Y=1.000000,Z=-0.000000),Pos2=(X=0.000000,Y=-1.056153,Z=96.750603),PriAxis2=(X=0.000000,Y=0.003635,Z=0.999993),SecAxis2=(X=0.000000,Y=0.999993,Z=-0.003635),ProfileInstance=(LinearLimit=(XMotion=LCM_Free,YMotion=LCM_Free,ZMotion=LCM_Free),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True))))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_3" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_3'"
+      DefaultInstance=(JointName="spine_02",ConstraintBone1="spine_02",ConstraintBone2="spine_01",Pos1=(X=0.004845,Y=-0.041232,Z=-0.000126),PriAxis1=(X=1.000000,Y=0.000000,Z=0.000000),SecAxis1=(X=-0.000000,Y=1.000000,Z=-0.000000),Pos2=(X=18.870016,Y=-3.842338,Z=-0.000128),PriAxis2=(X=0.994637,Y=0.103426,Z=0.000000),SecAxis2=(X=-0.103426,Y=0.994637,Z=0.000000),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=25.000000,Swing2LimitDegrees=15.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Limited),TwistLimit=(TwistLimitDegrees=10.000000,TwistMotion=ACM_Limited),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_4" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_4'"
+      DefaultInstance=(JointName="spine_03",ConstraintBone1="spine_03",ConstraintBone2="spine_02",Pos1=(X=-0.012084,Y=0.072176,Z=0.000022),PriAxis1=(X=1.000000,Y=0.000000,Z=0.000000),Pos2=(X=13.398794,Y=-0.347801,Z=0.000009),PriAxis2=(X=0.998824,Y=-0.048491,Z=0.000000),SecAxis2=(X=0.048491,Y=0.998824,Z=0.000000),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=10.000000,Swing2LimitDegrees=15.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Limited),TwistLimit=(TwistLimitDegrees=15.000000,TwistMotion=ACM_Limited),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_5" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_5'"
+      DefaultInstance=(JointName="neck_01",ConstraintBone1="neck_01",ConstraintBone2="spine_03",Pos2=(X=16.558777,Y=0.355316,Z=0.000000),PriAxis2=(X=0.917004,Y=0.398878,Z=0.000000),SecAxis2=(X=-0.398878,Y=0.917004,Z=-0.000000),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=25.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Locked),TwistLimit=(TwistLimitDegrees=25.000000,TwistMotion=ACM_Limited),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_6" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_6'"
+      DefaultInstance=(JointName="head",ConstraintBone1="head",ConstraintBone2="neck_01",Pos2=(X=9.283600,Y=-0.364159,Z=0.000000),PriAxis2=(X=0.964333,Y=-0.264692,Z=-0.000000),SecAxis2=(X=0.264692,Y=0.964333,Z=0.000000),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=30.000000,Swing2LimitDegrees=25.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Limited),TwistLimit=(TwistMotion=ACM_Limited),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_7" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_7'"
+      DefaultInstance=(JointName="thigh_l",ConstraintBone1="thigh_l",ConstraintBone2="pelvis",Pos2=(X=-1.448830,Y=0.531424,Z=-9.005809),PriAxis2=(X=0.736942,Y=-0.596534,Z=0.317905),SecAxis2=(X=0.608020,Y=0.790481,Z=0.073835),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=90.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Limited),TwistLimit=(TwistLimitDegrees=30.000000,TwistMotion=ACM_Limited),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_8" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_8'"
+      DefaultInstance=(JointName="thigh_r",ConstraintBone1="thigh_r",ConstraintBone2="pelvis",Pos2=(X=-1.448647,Y=0.531428,Z=9.005802),PriAxis2=(X=-0.736943,Y=0.596534,Z=0.317905),SecAxis2=(X=-0.608020,Y=-0.790482,Z=0.073835),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=90.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Limited),TwistLimit=(TwistLimitDegrees=30.000000,TwistMotion=ACM_Limited),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="PhysicsConstraintTemplate_9" ExportPath="/Script/Engine.PhysicsConstraintTemplate'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:PhysicsConstraintTemplate_9'"
+      DefaultInstance=(JointName="calf_l",ConstraintBone1="calf_l",ConstraintBone2="thigh_l",Pos2=(X=-42.572044,Y=0.000001,Z=0.000000),PriAxis2=(X=0.462789,Y=0.884159,Z=0.063941),SecAxis2=(X=-0.885376,Y=0.457435,Z=0.082846),ProfileInstance=(ConeLimit=(Swing1LimitDegrees=60.000000,Swing1Motion=ACM_Limited,Swing2Motion=ACM_Locked),TwistLimit=(TwistMotion=ACM_Locked),AngularDrive=(TwistDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),SwingDrive=(bEnablePositionDrive=True,bEnableVelocityDrive=True),AngularDriveMode=TwistAndSwing)))
+   End Object
+   Begin Object Name="SceneThumbnailInfo_0" ExportPath="/Script/UnrealEd.SceneThumbnailInfo'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SceneThumbnailInfo_0'"
+      OrbitPitch=-10.250000
+      OrbitYaw=-165.500000
+      OrbitZoom=-14.000000
+   End Object
+   Begin Object Name="SkeletalBodySetup_0" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_0'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(ConvexElems=((VertexData=((X=-7.620028,Y=16.013298,Z=2.557034),(X=-7.903797,Y=14.959790,Z=-3.169987),(X=-6.849741,Y=14.511339,Z=2.332367),(X=-7.488849,Y=15.734668,Z=3.989018),(X=-6.805882,Y=14.384686,Z=3.976462),(X=-8.062975,Y=15.656912,Z=5.199774),(X=-2.477939,Y=7.098387,Z=3.022817),(X=-3.949657,Y=7.211433,Z=4.207164),(X=-7.306720,Y=14.198437,Z=5.197021),(X=-10.456564,Y=14.291033,Z=-6.384844),(X=-11.588829,Y=15.084626,Z=-5.250683),(X=-11.632195,Y=14.098701,Z=-6.412783),(X=-10.429122,Y=16.030569,Z=-3.585152),(X=-10.443373,Y=15.392506,Z=-5.214033),(X=-9.739556,Y=14.271912,Z=-6.265665),(X=-9.733803,Y=15.178195,Z=-5.220413),(X=-9.156474,Y=14.219101,Z=-5.993359),(X=-9.750222,Y=15.941401,Z=-3.602333),(X=-8.900934,Y=15.004461,Z=-5.043530),(X=-8.605503,Y=15.588627,Z=-3.471542),(X=-9.791010,Y=17.500523,Z=2.930893),(X=-8.492270,Y=17.072151,Z=2.764519),(X=-8.520534,Y=16.842649,Z=4.192122),(X=-9.240290,Y=15.818222,Z=5.500661),(X=-8.062975,Y=15.656912,Z=5.199774),(X=-9.682393,Y=17.119846,Z=4.502041),(X=-10.757640,Y=17.205072,Z=4.507754),(X=-10.707142,Y=15.860304,Z=5.499415),(X=-11.909368,Y=17.026070,Z=4.320236),(X=-11.867992,Y=15.657932,Z=5.278672),(X=-10.790226,Y=17.548893,Z=2.989779),(X=-11.543182,Y=7.041643,Z=3.773753),(X=-11.573803,Y=4.829134,Z=3.548816),(X=-12.722524,Y=4.928820,Z=2.469271),(X=-12.747538,Y=3.067654,Z=2.333067),(X=-11.598972,Y=2.978551,Z=3.412423),(X=-12.771337,Y=1.270066,Z=2.208831),(X=-13.185841,Y=3.175536,Z=0.819500),(X=-13.209503,Y=1.377773,Z=0.696274),(X=-13.557745,Y=1.848320,Z=-2.818386),(X=-13.538473,Y=3.663750,Z=-2.994251),(X=-13.121731,Y=2.030070,Z=-4.756687),(X=-13.099052,Y=3.833489,Z=-5.018723),(X=-11.890304,Y=2.078265,Z=-5.297964),(X=-11.857172,Y=3.857668,Z=-5.602203),(X=-13.074214,Y=5.691203,Z=-5.266167),(X=-11.822104,Y=5.701962,Z=-5.928242),(X=-11.818454,Y=7.572278,Z=-6.149845),(X=-11.588829,Y=15.084626,Z=-5.250683),(X=-10.456564,Y=14.291033,Z=-6.384844),(X=-10.443373,Y=15.392506,Z=-5.214033),(X=-9.750222,Y=15.941401,Z=-3.602333),(X=-10.429122,Y=16.030569,Z=-3.585152),(X=-9.791010,Y=17.500523,Z=2.930893),(X=-10.790226,Y=17.548893,Z=2.989779),(X=-10.757640,Y=17.205072,Z=4.507754),(X=-10.707142,Y=15.860304,Z=5.499415),(X=-11.909368,Y=17.026070,Z=4.320236),(X=-11.833838,Y=15.652794,Z=-3.780296),(X=-12.122198,Y=17.202042,Z=3.045553),(X=-12.998142,Y=15.921913,Z=2.964876),(X=-12.799192,Y=15.756334,Z=4.228595),(X=-11.867992,Y=15.657932,Z=5.278672),(X=-13.002513,Y=14.474052,Z=-4.110847),(X=-12.899035,Y=14.005303,Z=4.281112),(X=-11.976498,Y=13.946954,Z=5.358930),(X=-11.543182,Y=7.041643,Z=3.773753),(X=-13.221187,Y=13.992229,Z=2.756202),(X=-12.690900,Y=7.239289,Z=2.703318),(X=-12.722524,Y=4.928820,Z=2.469271),(X=-13.129579,Y=7.370581,Z=1.174873),(X=-13.447786,Y=12.843327,Z=-4.322533),(X=-12.730265,Y=14.146165,Z=-5.445847),(X=-11.632195,Y=14.098701,Z=-6.412783),(X=-11.817394,Y=12.653868,Z=-6.646687),(X=-13.023506,Y=12.673882,Z=-5.776005),(X=-13.058798,Y=7.604280,Z=-5.499556),(X=-11.818454,Y=7.572278,Z=-6.149845),(X=-13.074214,Y=5.691203,Z=-5.266167),(X=-13.497385,Y=7.427121,Z=-3.284903),(X=-13.518890,Y=5.487779,Z=-3.156660),(X=-13.099052,Y=3.833489,Z=-5.018723),(X=-13.538473,Y=3.663750,Z=-2.994251),(X=-13.161460,Y=5.024139,Z=0.949362),(X=-13.185841,Y=3.175536,Z=0.819500),(X=-12.747538,Y=3.067654,Z=2.333067),(X=-11.622943,Y=1.180976,Z=3.288035),(X=-12.771337,Y=1.270066,Z=2.208831),(X=-11.598972,Y=2.978551,Z=3.412423),(X=-11.983429,Y=-4.250851,Z=3.734528),(X=-13.133843,Y=-4.294477,Z=2.645900),(X=-12.928430,Y=-5.567678,Z=2.346716),(X=-13.570540,Y=-4.230813,Z=1.130762),(X=-13.209503,Y=1.377773,Z=0.696274),(X=-11.823968,Y=-5.546897,Z=3.408467),(X=-13.605283,Y=-3.994725,Z=-1.311325),(X=-13.557745,Y=1.848320,Z=-2.818386),(X=-13.174358,Y=-5.700947,Z=1.027349),(X=-13.193110,Y=-3.945174,Z=-3.172651),(X=-13.121731,Y=2.030070,Z=-4.756687),(X=-13.173324,Y=-5.512132,Z=-1.146133),(X=-12.042411,Y=-3.958833,Z=-4.118612),(X=-11.890304,Y=2.078265,Z=-5.297964),(X=-12.931931,Y=-5.245458,Z=-2.636185),(X=-11.780337,Y=-5.200488,Z=-3.599586),(X=-11.760459,Y=-6.268741,Z=-2.341524),(X=-11.987504,Y=-6.573189,Z=-1.030300),(X=-10.377808,Y=-6.389833,Z=-2.428143),(X=-10.383489,Y=-5.330722,Z=-3.642742),(X=-10.401918,Y=-6.863703,Z=-0.915827),(X=-12.068961,Y=-6.731183,Z=0.925562),(X=-10.593313,Y=-7.006868,Z=0.856543),(X=-11.855110,Y=-6.577697,Z=2.243406),(X=-10.586876,Y=-6.705175,Z=2.393079),(X=-10.530629,Y=-5.644270,Z=3.579350),(X=-3.596895,Y=-5.072565,Z=3.338629),(X=-3.621406,Y=-6.111342,Z=2.152602),(X=-2.257382,Y=-4.714509,Z=3.082273),(X=-3.598548,Y=-6.406101,Z=0.614613),(X=-2.270995,Y=-5.739709,Z=1.921714),(X=-3.476125,Y=-6.255120,Z=-1.365709),(X=-2.060395,Y=-5.862464,Z=0.595644),(X=-3.458463,Y=-5.773151,Z=-2.821573),(X=-3.460464,Y=-4.658450,Z=-3.896181),(X=-2.203467,Y=-4.376401,Z=-3.542763),(X=-2.208488,Y=-5.464881,Z=-2.491358),(X=-2.015077,Y=-5.743739,Z=-1.218601),(X=-0.963657,Y=-4.601061,Z=-1.146832),(X=-0.955786,Y=-4.674617,Z=0.643343),(X=-1.184465,Y=-4.349493,Z=-2.421015),(X=-1.169770,Y=-4.557865,Z=1.967901),(X=-0.570870,Y=-3.097668,Z=-1.167395),(X=-0.541646,Y=-3.118061,Z=0.746675),(X=-0.920214,Y=-3.215711,Z=2.262406),(X=-0.695852,Y=1.839447,Z=1.103687),(X=-0.967084,Y=-3.056880,Z=-2.649385),(X=-0.901146,Y=1.406782,Z=-3.170109),(X=-2.015233,Y=-3.080291,Z=-3.794146),(X=-3.481651,Y=-3.162590,Z=-4.348471),(X=-3.460464,Y=-4.658450,Z=-3.896181),(X=-2.086826,Y=1.565804,Z=-4.354437),(X=-0.514624,Y=2.077923,Z=-1.584036),(X=-1.138703,Y=3.205583,Z=-3.198725),(X=-0.671684,Y=3.084708,Z=-1.655861),(X=-0.828152,Y=3.638694,Z=1.242964),(X=-1.318697,Y=4.980814,Z=-1.784506),(X=-1.072527,Y=1.788087,Z=2.618193),(X=-1.217907,Y=3.623116,Z=2.750329),(X=-2.150572,Y=1.769732,Z=3.754815),(X=-2.011629,Y=-3.381228,Z=3.395390),(X=-1.265115,Y=5.212170,Z=1.364481),(X=-3.531663,Y=-3.571518,Z=3.850900),(X=-3.596895,Y=-5.072565,Z=3.338629),(X=-3.651665,Y=1.789118,Z=4.220249),(X=-2.345342,Y=3.603087,Z=3.886324),(X=-10.439835,Y=-4.112081,Z=4.093139),(X=-10.530629,Y=-5.644270,Z=3.579350),(X=-11.823968,Y=-5.546897,Z=3.408467),(X=-11.983429,Y=-4.250851,Z=3.734528),(X=-11.622943,Y=1.180976,Z=3.288035),(X=-10.083551,Y=1.135269,Z=3.633886),(X=-10.059889,Y=2.933031,Z=3.757113),(X=-11.598972,Y=2.978551,Z=3.412423),(X=-3.919642,Y=3.583596,Z=4.352987),(X=-10.035684,Y=4.766479,Z=3.887441),(X=-11.573803,Y=4.829134,Z=3.548816),(X=-4.757975,Y=5.186384,Z=4.493337),(X=-2.971124,Y=5.277363,Z=4.019550),(X=-10.006991,Y=6.961888,Z=4.101604),(X=-11.543182,Y=7.041643,Z=3.773753),(X=-6.005073,Y=7.364406,Z=4.749506),(X=-3.949657,Y=7.211433,Z=4.207164),(X=-2.477939,Y=7.098387,Z=3.022817),(X=-7.306720,Y=14.198437,Z=5.197021),(X=-1.697543,Y=5.273643,Z=2.876284),(X=-1.981352,Y=7.213127,Z=1.512334),(X=-6.849741,Y=14.511339,Z=2.332367),(X=-2.670984,Y=7.157384,Z=-1.929178),(X=-7.196988,Y=13.963907,Z=-2.874563),(X=-2.168409,Y=4.977347,Z=-3.331724),(X=-7.903797,Y=14.959790,Z=-3.169987),(X=-2.432081,Y=3.387281,Z=-4.400229),(X=-3.673249,Y=7.458722,Z=-3.350348),(X=-3.375115,Y=5.033871,Z=-4.435555),(X=-4.747554,Y=1.710287,Z=-4.963699),(X=-5.372731,Y=3.552019,Z=-5.055519),(X=-5.178730,Y=7.644133,Z=-4.603407),(X=-10.427511,Y=-3.932806,Z=-4.343544),(X=-10.383489,Y=-5.330722,Z=-3.642742),(X=-11.780337,Y=-5.200488,Z=-3.599586),(X=-12.042411,Y=-3.958833,Z=-4.118612),(X=-11.890304,Y=2.078265,Z=-5.297964),(X=-10.284140,Y=2.065852,Z=-5.438297),(X=-11.857172,Y=3.857668,Z=-5.602203),(X=-10.247334,Y=3.842691,Z=-5.752518),(X=-11.822104,Y=5.701962,Z=-5.928242),(X=-6.067854,Y=5.241380,Z=-5.283648),(X=-10.215315,Y=5.660606,Z=-6.039692),(X=-10.221986,Y=7.536374,Z=-6.228476),(X=-11.818454,Y=7.572278,Z=-6.149845),(X=-6.976835,Y=7.676127,Z=-5.516251),(X=-10.390046,Y=12.652273,Z=-6.609732),(X=-11.817394,Y=12.653868,Z=-6.646687),(X=-11.632195,Y=14.098701,Z=-6.412783),(X=-10.456564,Y=14.291033,Z=-6.384844),(X=-9.739556,Y=14.271912,Z=-6.265665),(X=-9.223016,Y=12.920578,Z=-6.335793),(X=-9.156474,Y=14.219101,Z=-5.993359),(X=-8.547511,Y=13.291058,Z=-5.870647),(X=-7.596835,Y=13.598454,Z=-4.735973),(X=-8.273113,Y=14.370504,Z=-4.892185),(X=-8.900934,Y=15.004461,Z=-5.043530),(X=-8.605503,Y=15.588627,Z=-3.471542),(X=-7.620028,Y=16.013298,Z=2.557034),(X=-8.492270,Y=17.072151,Z=2.764519),(X=-7.488849,Y=15.734668,Z=3.989018),(X=-8.520534,Y=16.842649,Z=4.192122),(X=-8.062975,Y=15.656912,Z=5.199774),(X=-6.805882,Y=14.384686,Z=3.976462),(X=-8.555352,Y=14.009798,Z=5.664646),(X=-9.240290,Y=15.818222,Z=5.500661),(X=-10.623593,Y=13.900808,Z=5.709746),(X=-10.707142,Y=15.860304,Z=5.499415),(X=-11.867992,Y=15.657932,Z=5.278672),(X=-11.976498,Y=13.946954,Z=5.358930)),IndexData=(51,15,13,140,142,136,6,174,175,14,206,201,177,175,145,179,145,142,9,201,74,140,201,206,150,143,145,147,150,174,150,144,143,3,216,5,191,101,99,120,111,109,60,63,71,198,199,74,61,224,223,140,206,181,81,99,71,191,192,187,181,206,208,209,177,145,209,1,177,21,216,3,59,28,30,201,198,74,13,9,11,51,12,53,15,211,14,140,181,142,221,220,222,72,11,75,60,59,63,151,117,149,181,208,142,105,109,106,197,195,199,197,199,198,191,99,195,120,122,125,191,194,192,126,127,128,138,187,192,191,187,101,219,8,5,167,154,174,58,63,59,76,74,199,76,71,75,11,9,74,95,80,96,95,97,92,76,75,74,75,11,74,58,12,13,48,13,11,61,28,59,61,223,28,72,71,63,72,75,71,222,28,223,26,30,28,143,142,145,141,143,144,175,1,0,133,148,149,141,144,134,197,194,195,167,174,6,21,53,216,178,177,1,209,145,179,178,175,177,178,1,175,3,6,175,174,150,175,154,147,174,150,145,175,26,53,30,3,5,6,155,151,219,8,6,5,114,115,151,3,175,0,89,224,90,131,129,135,219,5,220,221,222,223,113,116,115,67,60,71,137,140,136,221,219,220,97,112,91,60,61,59,67,61,60,92,71,79,138,194,197,92,97,91,90,224,64,135,137,136,92,64,67,92,67,71,96,71,99,92,79,80,64,61,67,64,224,61,103,100,95,95,100,97,80,71,96,80,79,71,109,111,106,107,109,105,187,189,101,191,195,194,92,91,90,92,90,64,184,198,201,123,108,187,125,124,129,135,124,137,108,107,189,107,105,189,138,197,198,108,189,187,138,137,124,138,192,194,138,124,123,138,123,187,131,136,141,146,134,144,153,148,154,133,146,148,221,224,89,221,223,224,113,115,114,115,119,117,125,122,124,122,107,108,147,146,144,147,144,150,153,149,148,154,8,219,167,8,154,167,6,8,148,147,154,148,146,147,21,0,1,21,3,0,13,14,9,14,201,9,207,206,14,207,208,206,211,207,14,210,211,1,209,142,208,209,179,142,51,13,12,13,15,14,48,11,72,58,72,63,58,13,48,58,48,72,58,30,12,58,59,30,25,216,53,26,28,222,141,142,143,141,136,142,81,195,99,76,81,71,78,76,195,76,199,195,78,81,76,78,195,81,26,25,53,53,12,30,212,21,1,212,1,211,51,212,211,51,211,15,51,21,212,51,53,21,131,135,136,163,154,219,94,89,90,121,130,119,153,151,149,153,154,163,153,219,151,153,163,219,138,140,137,184,138,198,25,5,216,25,220,5,26,220,25,26,222,220,122,123,124,122,108,123,130,132,133,131,127,129,132,134,146,129,124,135,132,131,141,132,141,134,132,127,131,133,132,146,130,133,149,118,120,121,126,125,127,115,116,119,121,128,130,125,129,127,130,117,119,130,149,117,128,132,130,128,127,132,120,125,126,121,126,128,121,120,126,155,219,221,113,112,111,110,112,97,94,155,89,155,221,89,113,111,116,115,117,151,94,91,112,94,90,91,114,155,94,114,151,155,95,92,80,103,101,189,98,95,96,103,189,105,110,111,112,110,106,111,120,107,122,120,109,107,210,207,211,209,210,1,209,207,210,209,208,207,184,140,138,184,201,140,100,110,97,100,106,110,98,96,99,98,99,101,103,95,98,103,98,101,103,106,100,103,105,106,118,121,119,118,119,116,118,111,120,118,116,111,113,94,112,113,114,94),ElemBox=(Min=(X=-13.605283,Y=-7.006868,Z=-6.646687),Max=(X=-0.514624,Y=17.548893,Z=5.709746),IsValid=True),Transform=(Translation=(X=0.002255,Y=1.657588,Z=0.151943),Scale3D=(X=1.000000,Y=1.224967,Z=1.000000)))))
+      DefaultInstance=(bUseCCD=True,AngularDamping=50.000000)
+      BoneName="foot_l"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_1" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_1'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(ConvexElems=((VertexData=((X=8.062816,Y=-15.656929,Z=-5.199807),(X=8.520375,Y=-16.842667,Z=-4.192157),(X=9.240130,Y=-15.818240,Z=-5.500698),(X=6.849583,Y=-14.511356,Z=-2.332402),(X=7.903640,Y=-14.959807,Z=3.169950),(X=7.619870,Y=-16.013317,Z=-2.557070),(X=6.805724,Y=-14.384704,Z=-3.976498),(X=7.488690,Y=-15.734686,Z=-3.989055),(X=8.062816,Y=-15.656929,Z=-5.199807),(X=2.477781,Y=-7.098406,Z=-3.022850),(X=3.949499,Y=-7.211452,Z=-4.207199),(X=7.306561,Y=-14.198455,Z=-5.197056),(X=11.632038,Y=-14.098719,Z=6.412743),(X=11.588673,Y=-15.084642,Z=5.250645),(X=10.456408,Y=-14.291049,Z=6.384806),(X=10.443217,Y=-15.392522,Z=5.213997),(X=10.428965,Y=-16.030586,Z=3.585114),(X=9.739400,Y=-14.271929,Z=6.265627),(X=9.733646,Y=-15.178211,Z=5.220373),(X=9.156319,Y=-14.219118,Z=5.993322),(X=9.750065,Y=-15.941418,Z=3.602295),(X=8.900779,Y=-15.004478,Z=5.043491),(X=8.605347,Y=-15.588644,Z=3.471506),(X=9.790852,Y=-17.500538,Z=-2.930929),(X=8.492111,Y=-17.072168,Z=-2.764554),(X=8.520375,Y=-16.842667,Z=-4.192157),(X=9.682235,Y=-17.119865,Z=-4.502074),(X=9.240130,Y=-15.818240,Z=-5.500698),(X=10.757481,Y=-17.205091,Z=-4.507790),(X=10.706983,Y=-15.860322,Z=-5.499452),(X=10.790068,Y=-17.548912,Z=-2.989816),(X=11.909208,Y=-17.026087,Z=-4.320273),(X=11.867834,Y=-15.657949,Z=-5.278708),(X=12.722366,Y=-4.928838,Z=-2.469308),(X=11.573645,Y=-4.829152,Z=-3.548853),(X=11.543024,Y=-7.041661,Z=-3.773790),(X=12.747380,Y=-3.067673,Z=-2.333103),(X=11.598814,Y=-2.978570,Z=-3.412460),(X=12.771179,Y=-1.270084,Z=-2.208868),(X=13.185682,Y=-3.175554,Z=-0.819536),(X=13.209346,Y=-1.377791,Z=-0.696310),(X=13.557589,Y=-1.848338,Z=2.818348),(X=13.538317,Y=-3.663768,Z=2.994213),(X=13.121574,Y=-2.030088,Z=4.756647),(X=13.098896,Y=-3.833507,Z=5.018684),(X=11.890146,Y=-2.078283,Z=5.297926),(X=11.857017,Y=-3.857686,Z=5.602165),(X=13.074058,Y=-5.691220,Z=5.266130),(X=11.821948,Y=-5.701979,Z=5.928205),(X=11.818297,Y=-7.572295,Z=6.149807),(X=10.443217,Y=-15.392522,Z=5.213997),(X=10.456408,Y=-14.291049,Z=6.384806),(X=11.588673,Y=-15.084642,Z=5.250645),(X=10.428965,Y=-16.030586,Z=3.585114),(X=9.750065,Y=-15.941418,Z=3.602295),(X=9.790852,Y=-17.500538,Z=-2.930929),(X=10.790068,Y=-17.548912,Z=-2.989816),(X=10.757481,Y=-17.205091,Z=-4.507790),(X=11.909208,Y=-17.026087,Z=-4.320273),(X=10.706983,Y=-15.860322,Z=-5.499452),(X=11.833681,Y=-15.652811,Z=3.780258),(X=12.122040,Y=-17.202059,Z=-3.045588),(X=12.997983,Y=-15.921931,Z=-2.964912),(X=12.799034,Y=-15.756351,Z=-4.228631),(X=11.867834,Y=-15.657949,Z=-5.278708),(X=13.002356,Y=-14.474068,Z=4.110811),(X=12.898876,Y=-14.005322,Z=-4.281149),(X=11.976338,Y=-13.946972,Z=-5.358967),(X=11.543024,Y=-7.041661,Z=-3.773790),(X=13.221028,Y=-13.992247,Z=-2.756239),(X=12.690742,Y=-7.239307,Z=-2.703354),(X=12.722366,Y=-4.928838,Z=-2.469308),(X=13.129421,Y=-7.370599,Z=-1.174911),(X=13.447630,Y=-12.843344,Z=4.322495),(X=12.730108,Y=-14.146181,Z=5.445808),(X=11.632038,Y=-14.098719,Z=6.412743),(X=11.817238,Y=-12.653885,Z=6.646646),(X=13.023350,Y=-12.673899,Z=5.775965),(X=13.058641,Y=-7.604298,Z=5.499516),(X=11.818297,Y=-7.572295,Z=6.149807),(X=13.074058,Y=-5.691220,Z=5.266130),(X=13.497228,Y=-7.427139,Z=3.284864),(X=13.518733,Y=-5.487796,Z=3.156622),(X=13.098896,Y=-3.833507,Z=5.018684),(X=13.538317,Y=-3.663768,Z=2.994213),(X=13.161302,Y=-5.024157,Z=-0.949400),(X=13.185682,Y=-3.175554,Z=-0.819536),(X=12.747380,Y=-3.067673,Z=-2.333103),(X=11.598814,Y=-2.978570,Z=-3.412460),(X=12.771179,Y=-1.270084,Z=-2.208868),(X=11.622785,Y=-1.180995,Z=-3.288072),(X=11.983270,Y=4.250833,Z=-3.734562),(X=13.133686,Y=4.294458,Z=-2.645937),(X=12.928272,Y=5.567659,Z=-2.346752),(X=13.570383,Y=4.230794,Z=-1.130798),(X=13.209346,Y=-1.377791,Z=-0.696310),(X=11.823811,Y=5.546877,Z=-3.408504),(X=13.605126,Y=3.994707,Z=1.311287),(X=13.557589,Y=-1.848338,Z=2.818348),(X=13.174201,Y=5.700928,Z=-1.027388),(X=13.192953,Y=3.945155,Z=3.172613),(X=13.121574,Y=-2.030088,Z=4.756647),(X=13.173167,Y=5.512114,Z=1.146093),(X=12.042255,Y=3.958816,Z=4.118574),(X=11.890146,Y=-2.078283,Z=5.297926),(X=12.931775,Y=5.245440,Z=2.636147),(X=11.780181,Y=5.200469,Z=3.599548),(X=11.760303,Y=6.268723,Z=2.341486),(X=11.987348,Y=6.573170,Z=1.030264),(X=12.068805,Y=6.731164,Z=-0.925600),(X=10.377651,Y=6.389814,Z=2.428106),(X=10.383332,Y=5.330704,Z=3.642704),(X=11.854953,Y=6.577678,Z=-2.243442),(X=3.458307,Y=5.773134,Z=2.821535),(X=3.460308,Y=4.658432,Z=3.896145),(X=2.203310,Y=4.376382,Z=3.542727),(X=10.586719,Y=6.705156,Z=-2.393113),(X=10.530471,Y=5.644251,Z=-3.579387),(X=3.596738,Y=5.072546,Z=-3.338663),(X=10.593157,Y=7.006849,Z=-0.856581),(X=3.621249,Y=6.111323,Z=-2.152637),(X=2.257225,Y=4.714489,Z=-3.082310),(X=10.401763,Y=6.863684,Z=0.915791),(X=3.598391,Y=6.406083,Z=-0.614647),(X=3.475969,Y=6.255101,Z=1.365675),(X=2.270837,Y=5.739690,Z=-1.921747),(X=2.060238,Y=5.862445,Z=-0.595680),(X=2.208331,Y=5.464862,Z=2.491323),(X=2.014920,Y=5.743721,Z=1.218567),(X=0.963500,Y=4.601042,Z=1.146795),(X=0.955629,Y=4.674597,Z=-0.643377),(X=1.184308,Y=4.349474,Z=2.420980),(X=1.169613,Y=4.557846,Z=-1.967934),(X=0.570713,Y=3.097649,Z=1.167358),(X=0.541489,Y=3.118043,Z=-0.746712),(X=0.920057,Y=3.215692,Z=-2.262443),(X=0.695695,Y=-1.839464,Z=-1.103722),(X=0.966927,Y=3.056860,Z=2.649347),(X=0.900989,Y=-1.406800,Z=3.170071),(X=2.015076,Y=3.080273,Z=3.794109),(X=3.481495,Y=3.162571,Z=4.348436),(X=3.460308,Y=4.658432,Z=3.896145),(X=2.086669,Y=-1.565822,Z=4.354399),(X=0.514467,Y=-2.077941,Z=1.584000),(X=1.138547,Y=-3.205601,Z=3.198689),(X=0.671527,Y=-3.084726,Z=1.655827),(X=0.827994,Y=-3.638713,Z=-1.242998),(X=1.318540,Y=-4.980832,Z=1.784470),(X=1.072369,Y=-1.788105,Z=-2.618225),(X=1.264957,Y=-5.212189,Z=-1.364515),(X=1.217749,Y=-3.623135,Z=-2.750364),(X=2.150414,Y=-1.769752,Z=-3.754849),(X=2.011471,Y=3.381208,Z=-3.395425),(X=2.345184,Y=-3.603107,Z=-3.886358),(X=3.531505,Y=3.571500,Z=-3.850936),(X=3.596738,Y=5.072546,Z=-3.338663),(X=3.651506,Y=-1.789136,Z=-4.220284),(X=10.439677,Y=4.112060,Z=-4.093175),(X=10.530471,Y=5.644251,Z=-3.579387),(X=11.823811,Y=5.546877,Z=-3.408504),(X=11.983270,Y=4.250833,Z=-3.734562),(X=11.622785,Y=-1.180995,Z=-3.288072),(X=10.083393,Y=-1.135287,Z=-3.633924),(X=10.059731,Y=-2.933050,Z=-3.757150),(X=11.598814,Y=-2.978570,Z=-3.412460),(X=3.919484,Y=-3.583615,Z=-4.353023),(X=10.035526,Y=-4.766497,Z=-3.887477),(X=11.573645,Y=-4.829152,Z=-3.548853),(X=4.757816,Y=-5.186402,Z=-4.493371),(X=2.970966,Y=-5.277381,Z=-4.019586),(X=10.006833,Y=-6.961907,Z=-4.101640),(X=11.543024,Y=-7.041661,Z=-3.773790),(X=6.004914,Y=-7.364425,Z=-4.749540),(X=3.949499,Y=-7.211452,Z=-4.207199),(X=2.477781,Y=-7.098406,Z=-3.022850),(X=7.306561,Y=-14.198455,Z=-5.197056),(X=1.697385,Y=-5.273662,Z=-2.876316),(X=1.981194,Y=-7.213145,Z=-1.512369),(X=6.849583,Y=-14.511356,Z=-2.332402),(X=2.670827,Y=-7.157401,Z=1.929142),(X=7.196830,Y=-13.963924,Z=2.874525),(X=7.903640,Y=-14.959807,Z=3.169950),(X=2.168252,Y=-4.977365,Z=3.331688),(X=3.673093,Y=-7.458739,Z=3.350311),(X=2.431925,Y=-3.387299,Z=4.400194),(X=3.374959,Y=-5.033889,Z=4.435518),(X=4.747398,Y=-1.710304,Z=4.963663),(X=5.372574,Y=-3.552037,Z=5.055483),(X=5.178574,Y=-7.644150,Z=4.603371),(X=6.067698,Y=-5.241397,Z=5.283609),(X=10.283983,Y=-2.065870,Z=5.438259),(X=7.596679,Y=-13.598470,Z=4.735937),(X=10.427355,Y=3.932788,Z=4.343508),(X=10.383332,Y=5.330704,Z=3.642704),(X=11.780181,Y=5.200469,Z=3.599548),(X=12.042255,Y=3.958816,Z=4.118574),(X=11.890146,Y=-2.078283,Z=5.297926),(X=11.857017,Y=-3.857686,Z=5.602165),(X=10.247177,Y=-3.842709,Z=5.752480),(X=11.821948,Y=-5.701979,Z=5.928205),(X=10.215159,Y=-5.660623,Z=6.039654),(X=6.976678,Y=-7.676144,Z=5.516212),(X=10.221829,Y=-7.536391,Z=6.228439),(X=11.818297,Y=-7.572295,Z=6.149807),(X=8.547354,Y=-13.291074,Z=5.870609),(X=9.222860,Y=-12.920595,Z=6.335754),(X=10.389890,Y=-12.652290,Z=6.609694),(X=11.817238,Y=-12.653885,Z=6.646646),(X=11.632038,Y=-14.098719,Z=6.412743),(X=10.456408,Y=-14.291049,Z=6.384806),(X=9.739400,Y=-14.271929,Z=6.265627),(X=9.156319,Y=-14.219118,Z=5.993322),(X=8.272956,Y=-14.370522,Z=4.892149),(X=8.900779,Y=-15.004478,Z=5.043491),(X=8.605347,Y=-15.588644,Z=3.471506),(X=7.619870,Y=-16.013317,Z=-2.557070),(X=8.492111,Y=-17.072168,Z=-2.764554),(X=7.488690,Y=-15.734686,Z=-3.989055),(X=8.520375,Y=-16.842667,Z=-4.192157),(X=8.062816,Y=-15.656929,Z=-5.199807),(X=6.805724,Y=-14.384704,Z=-3.976498),(X=8.555194,Y=-14.009817,Z=-5.664680),(X=9.240130,Y=-15.818240,Z=-5.500698),(X=10.623435,Y=-13.900827,Z=-5.709784),(X=10.706983,Y=-15.860322,Z=-5.499452),(X=11.867834,Y=-15.657949,Z=-5.278708),(X=11.976338,Y=-13.946972,Z=-5.358967)),IndexData=(115,131,137,157,223,221,142,144,184,61,30,58,73,94,42,200,48,198,221,2,0,133,143,138,155,158,154,47,48,78,124,110,122,63,58,225,94,97,41,24,215,7,225,223,226,57,224,58,73,42,41,4,212,191,78,76,77,144,138,143,99,109,102,221,223,2,127,115,113,57,2,224,224,225,58,61,65,60,224,223,225,224,2,223,133,138,137,134,136,143,210,21,18,108,109,119,44,48,47,175,221,0,99,102,97,63,225,226,73,69,94,73,44,78,4,215,24,108,119,122,43,48,44,42,94,41,124,113,110,134,135,148,66,69,63,142,138,144,206,142,205,4,177,215,142,139,138,139,137,138,4,180,177,26,218,0,24,7,218,218,7,0,153,175,169,160,226,223,61,60,30,20,50,18,55,26,57,57,58,30,26,2,57,26,0,2,212,21,211,4,191,179,204,205,184,61,62,65,52,50,60,74,75,52,4,24,214,62,63,69,206,14,76,204,211,205,74,60,65,75,76,14,74,52,60,75,77,76,75,50,52,75,14,50,74,77,75,73,43,44,191,182,147,144,143,145,151,156,153,177,7,215,9,169,175,127,131,115,115,141,113,107,105,108,140,200,198,115,137,139,134,143,133,124,127,113,206,186,142,204,184,144,140,202,200,140,186,202,140,115,139,142,184,205,210,211,21,210,14,206,191,204,144,191,144,182,210,18,50,210,50,14,100,195,43,196,48,43,48,203,78,203,76,78,202,76,203,196,198,48,44,47,78,73,74,65,100,41,97,73,41,43,100,43,41,194,107,110,105,97,102,105,102,108,102,109,108,94,99,97,194,195,105,195,196,43,194,105,107,111,113,141,107,122,110,107,108,122,93,99,94,165,221,153,190,198,196,140,192,141,192,195,194,192,194,111,100,105,195,100,97,105,111,194,110,111,110,113,140,141,115,192,111,141,192,196,195,192,190,196,4,21,212,191,211,204,191,212,211,147,182,144,20,214,24,4,179,180,9,175,0,147,144,145,55,57,30,177,180,179,20,24,55,191,147,179,4,214,21,53,30,60,149,177,147,177,179,147,55,24,218,55,218,26,20,21,214,20,18,21,146,145,143,146,136,148,152,156,151,159,116,112,9,7,177,9,0,7,176,9,177,129,133,131,146,149,145,149,147,145,146,143,136,153,169,176,153,176,150,176,169,9,176,149,150,176,177,149,146,150,149,146,148,150,134,148,136,133,137,131,130,134,129,129,134,133,123,124,119,124,122,119,132,130,126,129,131,127,132,135,134,128,130,129,132,134,130,128,129,127,126,124,123,128,126,130,128,124,126,128,127,124,200,202,203,200,203,48,140,198,190,140,190,192,140,142,186,140,139,142,206,202,186,206,76,202,73,62,69,73,65,62,92,94,66,66,94,69,92,160,159,66,63,226,73,78,77,73,77,74,152,154,156,157,159,160,157,160,223,125,132,126,112,119,109,120,123,119,125,123,120,125,126,123,151,153,150,112,109,99,116,119,112,116,120,119,93,159,112,93,112,99,92,159,93,92,93,94,92,226,160,92,66,226,152,135,132,153,221,175,157,158,159,158,116,159,151,150,148,156,165,153,121,154,152,121,152,132,156,221,165,156,154,221,152,151,135,151,148,135,121,132,125,155,121,125,155,125,120,155,154,121,155,116,158,155,120,116,157,154,158,157,221,154,53,20,55,53,55,30,53,50,20,53,60,50,61,63,62,61,58,63,210,205,211,210,206,205),ElemBox=(Min=(X=0.514467,Y=-17.548912,Z=-5.709784),Max=(X=13.605126,Y=7.006849,Z=6.646646),IsValid=True),Transform=(Translation=(X=0.000000,Y=-1.664538,Z=0.000000),Scale3D=(X=1.000000,Y=1.224967,Z=1.000000)))))
+      DefaultInstance=(bUseCCD=True,AngularDamping=50.000000)
+      BoneName="foot_r"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_19" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_19'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll")
+      AggGeom=(SphylElems=((Center=(X=0.508787,Y=-0.447791,Z=0.000000),Rotation=(Pitch=0.000000,Yaw=-89.999992,Roll=-0.000007),Radius=14.139912,Length=7.327682)))
+      DefaultInstance=(bUseCCD=True,AngularDamping=50.000000)
+      BoneName="pelvis"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_20" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_20'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=4.292990,Y=-0.910939,Z=0.000002),Rotation=(Pitch=0.000000,Yaw=-89.999992,Roll=-0.000006),Radius=12.504283,Length=7.536238)))
+      DefaultInstance=(bUseCCD=True,LinearDamping=0.050000,AngularDamping=75.000000,bOverrideMass=True)
+      BoneName="spine_01"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_21" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_21'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=-0.026242,Y=0.223300,Z=0.000004),Rotation=(Pitch=0.000000,Yaw=-89.999992,Roll=-0.000008),Radius=14.043398,Length=7.390577)))
+      DefaultInstance=(bUseCCD=True,LinearDamping=0.050000,AngularDamping=75.000000,bOverrideMass=True)
+      BoneName="spine_02"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_22" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_22'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=-0.821077,Y=-1.325557,Z=0.000006),Rotation=(Pitch=-0.000007,Yaw=-89.999954,Roll=-0.000001),Radius=15.568584,Length=7.788200),(Center=(X=10.736538,Y=-5.189022,Z=0.000006),Rotation=(Pitch=-0.000007,Yaw=-89.999954,Roll=-0.000001),Radius=6.766035,Length=16.290947)))
+      DefaultInstance=(bUseCCD=True,LinearDamping=0.050000,AngularDamping=75.000000,bOverrideMass=True)
+      BoneName="spine_03"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_23" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_23'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=2.786367,Y=0.000003,Z=0.000006),Rotation=(Pitch=0.000000,Yaw=90.000000,Roll=-89.999985),Radius=6.666003,Length=4.994301)))
+      DefaultInstance=(AngularDamping=50.000000)
+      BoneName="neck_01"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_24" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_24'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=4.880710,Y=2.814091,Z=0.000035),Rotation=(Pitch=-88.680168,Yaw=-113.670013,Roll=89.991707),Radius=8.750000,Length=10.000000)))
+      DefaultInstance=(AngularDamping=50.000000)
+      BoneName="head"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_25" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_25'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=-21.042133,Y=0.000003,Z=0.001110),Rotation=(Pitch=0.000000,Yaw=-89.999992,Roll=-89.999992),Radius=9.090008,Length=32.405880)))
+      DefaultInstance=(bUseCCD=True,AngularDamping=50.000000)
+      BoneName="thigh_l"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_26" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_26'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=21.042316,Y=-0.000003,Z=-0.001125),Rotation=(Pitch=0.000000,Yaw=-89.999992,Roll=-89.999992),Radius=9.090004,Length=32.405872)))
+      DefaultInstance=(bUseCCD=True,AngularDamping=50.000000)
+      BoneName="thigh_r"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_27" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_27'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=-19.587936,Y=0.000002,Z=-0.496843),Rotation=(Pitch=0.000000,Yaw=90.000008,Roll=-89.999992),Radius=7.070008,Length=31.586685)))
+      DefaultInstance=(bUseCCD=True,AngularDamping=50.000000)
+      BoneName="calf_l"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_28" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_28'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=19.587900,Y=0.000000,Z=0.496819),Rotation=(Pitch=0.000000,Yaw=-89.999992,Roll=-89.999992),Radius=7.070007,Length=31.586681)))
+      DefaultInstance=(bUseCCD=True,AngularDamping=50.000000)
+      BoneName="calf_r"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_35" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_35'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=8.029249,Y=-0.000004,Z=-1.765230),Rotation=(Pitch=0.000000,Yaw=89.999992,Roll=-89.999969),Radius=7.272005,Length=14.019531)))
+      DefaultInstance=(bUseCCD=True,AngularDamping=50.000000)
+      BoneName="clavicle_l"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_36" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_36'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=-8.029257,Y=0.000007,Z=1.765359),Rotation=(Pitch=0.000000,Yaw=-89.999985,Roll=-89.999992),Radius=7.272002,Length=14.019531)))
+      DefaultInstance=(bUseCCD=True,AngularDamping=50.000000)
+      BoneName="clavicle_r"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_37" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_37'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=14.527430,Y=-0.000006,Z=-0.000009),Rotation=(Pitch=0.000000,Yaw=89.999969,Roll=-89.999985),Radius=6.060004,Length=23.728001)))
+      DefaultInstance=(bUseCCD=True,MassInKgOverride=1.500000,LinearDamping=0.500000,AngularDamping=50.000000)
+      BoneName="upperarm_l"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_38" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_38'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=-14.527567,Y=0.000013,Z=0.000047),Rotation=(Pitch=0.000000,Yaw=89.999992,Roll=-89.999992),Radius=6.060006,Length=23.728001)))
+      DefaultInstance=(bUseCCD=True,MassInKgOverride=1.500000,LinearDamping=0.500000,AngularDamping=50.000000)
+      BoneName="upperarm_r"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_39" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_39'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=11.781046,Y=-0.000016,Z=0.000004),Rotation=(Pitch=0.000000,Yaw=-90.000031,Roll=-89.999977),Radius=4.545001,Length=20.275984)))
+      DefaultInstance=(bUseCCD=True,MassInKgOverride=1.500000,LinearDamping=0.500000,AngularDamping=100.000000,bOverrideMass=True)
+      BoneName="lowerarm_l"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_40" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_40'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(SphylElems=((Center=(X=-11.781076,Y=0.000028,Z=0.000035),Rotation=(Pitch=0.000000,Yaw=-90.000008,Roll=-89.999992),Radius=4.545004,Length=20.275988)))
+      DefaultInstance=(bUseCCD=True,MassInKgOverride=1.500000,LinearDamping=0.500000,AngularDamping=100.000000,bOverrideMass=True)
+      BoneName="lowerarm_r"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_41" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_41'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(BoxElems=((Center=(X=4.862671,Y=-1.293978,Z=0.686272),Rotation=(Pitch=0.000000,Yaw=81.890999,Roll=-86.622299),X=6.840279,Y=10.693048,Z=15.608688)))
+      DefaultInstance=(bUseCCD=True,MassInKgOverride=1.200000,LinearDamping=0.500000,AngularDamping=100.000000,bOverrideMass=True)
+      BoneName="hand_l"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_42" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_42'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll",PhysicalAnimationData=(OrientationStrength=20000.000000))
+      AggGeom=(BoxElems=((Center=(X=-4.862589,Y=1.294044,Z=-0.686312),Rotation=(Pitch=0.000000,Yaw=81.890984,Roll=-86.622284),X=6.840282,Y=10.693047,Z=15.608684)))
+      DefaultInstance=(bUseCCD=True,MassInKgOverride=1.200000,LinearDamping=0.500000,AngularDamping=100.000000,bOverrideMass=True)
+      BoneName="hand_r"
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+   End Object
+   Begin Object Name="SkeletalBodySetup_43" ExportPath="/Script/Engine.SkeletalBodySetup'/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/PhysicsAssets/AnimMan_PhysicsAsset.AnimMan_PhysicsAsset:SkeletalBodySetup_43'"
+      CurrentPhysicalAnimationProfile=(ProfileName="Ragdoll")
+      AggGeom=(SphereElems=((Radius=7.505000)))
+      DefaultInstance=(AngularDamping=50.000000)
+      BoneName="root"
+      PhysicsType=PhysType_Kinematic
+      CollisionTraceFlag=CTF_UseSimpleAsComplex
+      CollisionReponse=BodyCollision_Disabled
+   End Object
+   PreviewSkeletalMesh="/Game/AdvancedLocomotionV4/CharacterAssets/MannequinSkeleton/Meshes/AnimMan.AnimMan"
+   BoundsBodies(0)=0
+   BoundsBodies(1)=1
+   BoundsBodies(2)=2
+   BoundsBodies(3)=3
+   BoundsBodies(4)=4
+   BoundsBodies(5)=5
+   BoundsBodies(6)=6
+   BoundsBodies(7)=7
+   BoundsBodies(8)=8
+   BoundsBodies(9)=9
+   BoundsBodies(10)=10
+   BoundsBodies(11)=11
+   BoundsBodies(12)=12
+   BoundsBodies(13)=13
+   BoundsBodies(14)=14
+   BoundsBodies(15)=15
+   BoundsBodies(16)=16
+   BoundsBodies(17)=17
+   BoundsBodies(18)=18
+   BoundsBodies(19)=19
+   BoundsBodies(20)=20
+   SkeletalBodySetups(0)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_19'"
+   SkeletalBodySetups(1)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_20'"
+   SkeletalBodySetups(2)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_21'"
+   SkeletalBodySetups(3)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_22'"
+   SkeletalBodySetups(4)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_23'"
+   SkeletalBodySetups(5)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_24'"
+   SkeletalBodySetups(6)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_25'"
+   SkeletalBodySetups(7)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_26'"
+   SkeletalBodySetups(8)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_27'"
+   SkeletalBodySetups(9)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_28'"
+   SkeletalBodySetups(10)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_35'"
+   SkeletalBodySetups(11)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_36'"
+   SkeletalBodySetups(12)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_37'"
+   SkeletalBodySetups(13)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_38'"
+   SkeletalBodySetups(14)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_39'"
+   SkeletalBodySetups(15)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_40'"
+   SkeletalBodySetups(16)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_41'"
+   SkeletalBodySetups(17)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_42'"
+   SkeletalBodySetups(18)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_43'"
+   SkeletalBodySetups(19)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_0'"
+   SkeletalBodySetups(20)="/Script/Engine.SkeletalBodySetup'SkeletalBodySetup_1'"
+   ConstraintSetup(0)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_0'"
+   ConstraintSetup(1)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_3'"
+   ConstraintSetup(2)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_4'"
+   ConstraintSetup(3)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_5'"
+   ConstraintSetup(4)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_6'"
+   ConstraintSetup(5)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_7'"
+   ConstraintSetup(6)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_8'"
+   ConstraintSetup(7)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_9'"
+   ConstraintSetup(8)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_10'"
+   ConstraintSetup(9)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_17'"
+   ConstraintSetup(10)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_18'"
+   ConstraintSetup(11)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_19'"
+   ConstraintSetup(12)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_20'"
+   ConstraintSetup(13)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_21'"
+   ConstraintSetup(14)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_22'"
+   ConstraintSetup(15)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_23'"
+   ConstraintSetup(16)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_24'"
+   ConstraintSetup(17)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_25'"
+   ConstraintSetup(18)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_1'"
+   ConstraintSetup(19)="/Script/Engine.PhysicsConstraintTemplate'PhysicsConstraintTemplate_2'"
+   SolverSettings=(CullDistance=1.000000,bUseLinearJointSolver=False,bUseManifolds=False)
+   ThumbnailInfo="/Script/UnrealEd.SceneThumbnailInfo'SceneThumbnailInfo_0'"
+End Object

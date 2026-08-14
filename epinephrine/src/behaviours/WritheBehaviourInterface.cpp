@@ -92,6 +92,24 @@ void WritheBehaviourInterface::update(float EPH_UNUSED(timeStep), DebugInterface
       out.spinesParamsImportance[i] = clampValue(params.importanceSpine[i], 0.0f, 1.0f);
     }
   }
+
+  // Head writhe = random glances (the reference drives this through the RandomLook module,
+  // gated on the head's default-pose weight). The behaviour interfaces pre-scale times and
+  // distances with the network's dimensional scaling before sending them.
+  out.randomLookParametersImportance = 0.0f;
+  for (uint32_t i = 0; i < m_owner->data.numHeads; ++i)
+  {
+    const uint32_t index = MyNetworkData::firstHeadNetworkIndex + i;
+    if (bp.m_poseWeights[index] > 0.0f)
+    {
+      RandomLook::Params& rp = out.randomLookParameters;
+      rp.lookFocusDistance = SCALE_DIST(rp.lookFocusDistance);
+      rp.lookVerticalOffset = SCALE_DIST(rp.lookVerticalOffset);
+      rp.lookTransitionTime = SCALE_TIME(rp.lookTransitionTime);
+      out.randomLookParametersImportance = clampValue(params.importanceHead[i], 0.0f, 1.0f);
+      break; // single head in this network (as in the reference's writhe wiring)
+    }
+  }
 }
 
 } // namespace eph

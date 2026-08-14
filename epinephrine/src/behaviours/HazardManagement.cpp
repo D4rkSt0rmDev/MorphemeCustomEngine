@@ -17,6 +17,7 @@ void HazardManagement::create(MyNetwork* owner, int childIndex)
   m_hazardResponse.create(this, childIndex);
   m_braceChooser.create(owner, childIndex);
   m_freeFallManagement.create(this, childIndex);
+  m_shieldManagement.create(this, childIndex);
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -28,21 +29,23 @@ const Module* HazardManagement::getOwner() const
 //----------------------------------------------------------------------------------------------------------------------
 Module* HazardManagement::getChild(int32_t index) const
 {
-  EPH_ASSERT(index >= 0 && index < 4);
+  EPH_ASSERT(index >= 0 && index < 5);
   switch (index)
   {
   case 0: return (Module*)&m_chestImpactPredictor;
   case 1: return (Module*)&m_hazardResponse;
   case 2: return (Module*)&m_braceChooser;
-  default: return (Module*)&m_freeFallManagement;
+  case 3: return (Module*)&m_freeFallManagement;
+  default: return (Module*)&m_shieldManagement;
   }
 }
 
 //----------------------------------------------------------------------------------------------------------------------
 const char* HazardManagement::getChildName(int32_t index) const
 {
-  EPH_ASSERT(index >= 0 && index < 4);
-  static const char* names[4] = { "chestImpactPredictor", "hazardResponse", "braceChooser", "freeFallManagement" };
+  EPH_ASSERT(index >= 0 && index < 5);
+  static const char* names[5] =
+    { "chestImpactPredictor", "hazardResponse", "braceChooser", "freeFallManagement", "shieldManagement" };
   return names[index];
 }
 
@@ -59,6 +62,10 @@ void HazardManagement::update(float timeStep, DebugInterface* pDebugDrawInst)
   // last frame's feedback pass, same one-frame dataflow lag as the rest of the network)
   m_hazardResponse.feedIn.hazard = m_chestImpactPredictor.feedOut.hazard;
   m_hazardResponse.feedIn.hazardImportance = m_chestImpactPredictor.feedOut.hazardImportance;
+  // feedIn.possibleFutureHazard = chestImpactPredictor.feedOut.possibleFutureHazard (same lag)
+  m_hazardResponse.feedIn.possibleFutureHazard = m_chestImpactPredictor.feedOut.possibleFutureHazard;
+  m_hazardResponse.feedIn.possibleFutureHazardImportance =
+    m_chestImpactPredictor.feedOut.possibleFutureHazardImportance;
   m_hazardResponse.in.braceWeight = params.braceWeight;
   m_hazardResponse.update(timeStep, pDebugDrawInst);
 
@@ -92,6 +99,20 @@ void HazardManagement::update(float timeStep, DebugInterface* pDebugDrawInst)
   m_freeFallManagement.feedIn.chestHazard = m_chestImpactPredictor.feedOut.hazard;
   m_freeFallManagement.feedIn.chestHazardImportance = m_chestImpactPredictor.feedOut.hazardImportance;
   m_freeFallManagement.update(timeStep, pDebugDrawInst);
+
+  // feedIn.hazard / hazardImportance / hazardsNotBraceable = chestImpactPredictor.feedOut.*
+  // (same one-frame dataflow lag as hazardResponse above). in.shieldParameters /
+  // directionToHazard / smoothReturnTP / turnAwayScale are wired by MyNetwork from the shield
+  // behaviour interfaces before this update runs.
+  m_shieldManagement.feedIn.hazard = m_chestImpactPredictor.feedOut.hazard;
+  m_shieldManagement.feedIn.hazardImportance = m_chestImpactPredictor.feedOut.hazardImportance;
+  m_shieldManagement.feedIn.hazardsNotBraceable = m_chestImpactPredictor.feedOut.hazardsNotBraceable;
+  // feedIn.supportAmount = owner.bodyFrame.feedOut.supportAmount
+  m_shieldManagement.feedIn.supportAmount = m_owner->bodyFrame.feedOut.supportAmount;
+  // feedIn.supportTM = owner.bodyFrame.bodyBalance.feedOut.supportTM
+  m_shieldManagement.feedIn.supportTM = m_owner->bodyFrame.m_bodyBalance.feedOut.supportTM;
+  m_shieldManagement.feedIn.supportTMImportance = m_owner->bodyFrame.m_bodyBalance.feedOut.supportTMImportance;
+  m_shieldManagement.update(timeStep, pDebugDrawInst);
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -110,6 +131,8 @@ void HazardManagement::feedback(float timeStep, DebugInterface* pDebugDrawInst)
   m_chestImpactPredictor.feedIn.potentialEnvironmentHazards = data.potentialEnvironmentHazards;
 
   m_chestImpactPredictor.feedback(timeStep, pDebugDrawInst);
+
+  m_shieldManagement.feedback(timeStep, pDebugDrawInst);
 }
 
 } // namespace eph

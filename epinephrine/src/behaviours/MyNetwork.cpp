@@ -70,7 +70,81 @@ static float combinePriorityVector3(Vector3& result, const Vector3& a, float imp
   result *= 1.0f / importance;
   return importance;
 }
+//----------------------------------------------------------------------------------------------------------------------
+// 2-edge priority combiner for SpatialTarget (matches the priority junction in the reference
+// wiring of heads[*].avoid.in.avoidTarget): b blends over a weighted by its importance.
+static float combinePrioritySpatialTarget(
+  SpatialTarget& result, const SpatialTarget& a, float impA, const SpatialTarget& b, float impB)
+{
+  if (impB >= 0.999f)
+  {
+    result = b;
+    return impB;
+  }
+  if (impB <= 0.0f)
+  {
+    result = a;
+    return impA;
+  }
+  combinePriorityVector3(result.position, a.position, impA, b.position, impB);
+  combinePriorityVector3(result.velocity, a.velocity, impA, b.velocity, impB);
+  combinePriorityVector3(result.normal, a.normal, impA, b.normal, impB);
+  return impA + impB * (1.0f - impA);
+}
 
+
+//----------------------------------------------------------------------------------------------------------------------
+// 2-edge average combiner for DodgeHazard (matches the average junction in the reference
+// wiring of heads[*].dodge.in.dodgeHazard).
+static float combineAverageDodgeHazard(
+  DodgeHazard& result, const DodgeHazard& a, float impA, const DodgeHazard& b, float impB)
+{
+  const float total = impA + impB;
+  if (total <= 0.0f)
+  {
+    result = DodgeHazard();
+    return 0.0f;
+  }
+  result = a * (impA / total);
+  result += b * (impB / total);
+  return total;
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+// N-edge average combiner for request types (matches Junction::combineAverage: value =
+// sum(val*imp)/sum(imp), importance = sum(imp^2)/sum(imp)). Used for the BodySection
+// feedIn.rotationRequest/translationRequest junctions.
+template <typename T>
+static float combineAverageRequests(T& result, const T* values, const float* importances, uint32_t count)
+{
+  float totalImportance = 0.0f;
+  float sqrImportance = 0.0f;
+  bool firstSet = false;
+  for (uint32_t i = 0; i < count; ++i)
+  {
+    const float imp = importances[i];
+    if (imp > g_minImportanceForJunction)
+    {
+      if (!firstSet)
+      {
+        result = values[i] * imp;
+        firstSet = true;
+      }
+      else
+      {
+        result += values[i] * imp;
+      }
+      totalImportance += imp;
+      sqrImportance += imp * imp;
+    }
+  }
+  if (totalImportance > g_minImportanceForJunction)
+  {
+    result *= 1.0f / totalImportance;
+    return sqrImportance / totalImportance;
+  }
+  return 0.0f;
+}
 
 //----------------------------------------------------------------------------------------------------------------------
 MyNetwork::MyNetwork(ModuleCon* moduleCon) :
@@ -78,6 +152,17 @@ MyNetwork::MyNetwork(ModuleCon* moduleCon) :
   balanceBehaviourInterface(moduleCon),
   lookBehaviourInterface(moduleCon),
   writheBehaviourInterface(moduleCon),
+  randomLook(moduleCon),
+  headDodgeBehaviourInterface(moduleCon),
+  headAvoidBehaviourInterface(moduleCon),
+  characteristicsBehaviourInterface(moduleCon),
+  propertiesBehaviourInterface(moduleCon),
+  idleAwakeBehaviourInterface(moduleCon),
+  observeBehaviourInterface(moduleCon),
+  eyesBehaviourInterface(moduleCon),
+  shieldBehaviourInterface(moduleCon),
+  shieldActionBehaviourInterface(moduleCon),
+  reachForWorldBehaviourInterface(moduleCon),
   hazardManagement(moduleCon),
   balanceManagement(moduleCon),
   bodyFrame(moduleCon),
@@ -119,6 +204,17 @@ void MyNetwork::create(Module* parent, int childIndex)
   balanceBehaviourInterface.create(this, -1);
   lookBehaviourInterface.create(this, -1);
   writheBehaviourInterface.create(this, -1);
+  randomLook.create(this, -1);
+  headDodgeBehaviourInterface.create(this, -1);
+  headAvoidBehaviourInterface.create(this, -1);
+  characteristicsBehaviourInterface.create(this, -1);
+  propertiesBehaviourInterface.create(this, -1);
+  idleAwakeBehaviourInterface.create(this, -1);
+  observeBehaviourInterface.create(this, -1);
+  eyesBehaviourInterface.create(this, -1);
+  shieldBehaviourInterface.create(this, -1);
+  shieldActionBehaviourInterface.create(this, -1);
+  reachForWorldBehaviourInterface.create(this, -1);
   hazardManagement.create(this, -1);
   balanceManagement.create(this, -1);
   balanceBehaviourFeedback.create(this, -1);
@@ -154,6 +250,17 @@ void MyNetwork::create(Module* parent, int childIndex)
   m_childModules[12] = &legs[1];
   m_childModules[13] = &spines[0];
   m_childModules[14] = &balanceBehaviourFeedback;
+  m_childModules[15] = &randomLook;
+  m_childModules[16] = &headDodgeBehaviourInterface;
+  m_childModules[17] = &headAvoidBehaviourInterface;
+  m_childModules[18] = &characteristicsBehaviourInterface;
+  m_childModules[19] = &propertiesBehaviourInterface;
+  m_childModules[20] = &idleAwakeBehaviourInterface;
+  m_childModules[21] = &observeBehaviourInterface;
+  m_childModules[22] = &eyesBehaviourInterface;
+  m_childModules[23] = &shieldBehaviourInterface;
+  m_childModules[24] = &shieldActionBehaviourInterface;
+  m_childModules[25] = &reachForWorldBehaviourInterface;
 
   // Flattened list of all modules held in this network.
   uint32_t index = 0;
@@ -161,11 +268,23 @@ void MyNetwork::create(Module* parent, int childIndex)
   m_allModulesStorage[index++] = &balanceBehaviourInterface;
   m_allModulesStorage[index++] = &lookBehaviourInterface;
   m_allModulesStorage[index++] = &writheBehaviourInterface;
+  m_allModulesStorage[index++] = &randomLook;
+  m_allModulesStorage[index++] = &headDodgeBehaviourInterface;
+  m_allModulesStorage[index++] = &headAvoidBehaviourInterface;
+  m_allModulesStorage[index++] = &characteristicsBehaviourInterface;
+  m_allModulesStorage[index++] = &propertiesBehaviourInterface;
+  m_allModulesStorage[index++] = &idleAwakeBehaviourInterface;
+  m_allModulesStorage[index++] = &observeBehaviourInterface;
+  m_allModulesStorage[index++] = &eyesBehaviourInterface;
+  m_allModulesStorage[index++] = &shieldBehaviourInterface;
+  m_allModulesStorage[index++] = &shieldActionBehaviourInterface;
+  m_allModulesStorage[index++] = &reachForWorldBehaviourInterface;
   m_allModulesStorage[index++] = &hazardManagement;
   m_allModulesStorage[index++] = &hazardManagement.m_chestImpactPredictor;
   m_allModulesStorage[index++] = &hazardManagement.m_hazardResponse;
   m_allModulesStorage[index++] = &hazardManagement.m_braceChooser;
   m_allModulesStorage[index++] = &hazardManagement.m_freeFallManagement;
+  m_allModulesStorage[index++] = &hazardManagement.m_shieldManagement;
   m_allModulesStorage[index++] = &balanceManagement;
   m_allModulesStorage[index++] = &bodyFrame;
   m_allModulesStorage[index++] = &upperBody;
@@ -194,6 +313,8 @@ void MyNetwork::create(Module* parent, int childIndex)
     m_allModulesStorage[index++] = &arms[i].m_standingSupport;
     m_allModulesStorage[index++] = &arms[i].m_step;
     m_allModulesStorage[index++] = &arms[i].m_writhe;
+    m_allModulesStorage[index++] = &arms[i].m_spin;
+    m_allModulesStorage[index++] = &arms[i].m_reachForWorld;
   }
   for (uint32_t i = 0; i < NetworkConstants::networkMaxNumHeads; ++i)
   {
@@ -201,6 +322,8 @@ void MyNetwork::create(Module* parent, int childIndex)
     m_allModulesStorage[index++] = &heads[i].m_support;
     m_allModulesStorage[index++] = &heads[i].m_eyes;
     m_allModulesStorage[index++] = &heads[i].m_point;
+    m_allModulesStorage[index++] = &heads[i].m_dodge;
+    m_allModulesStorage[index++] = &heads[i].m_avoid;
   }
   for (uint32_t i = 0; i < NetworkConstants::networkMaxNumLegs; ++i)
   {
@@ -209,6 +332,7 @@ void MyNetwork::create(Module* parent, int childIndex)
     m_allModulesStorage[index++] = &legs[i].m_standingSupport;
     m_allModulesStorage[index++] = &legs[i].m_step;
     m_allModulesStorage[index++] = &legs[i].m_writhe;
+    m_allModulesStorage[index++] = &legs[i].m_spin;
   }
   for (uint32_t i = 0; i < NetworkConstants::networkMaxNumSpines; ++i)
   {
@@ -247,7 +371,11 @@ const char* MyNetwork::getChildName(int32_t index) const
   {
     "balanceBehaviourInterface", "lookBehaviourInterface", "writheBehaviourInterface",
     "hazardManagement", "balanceManagement", "bodyFrame", "upperBody", "lowerBody", "arms", "arms",
-    "heads", "legs", "legs", "spines", "balanceBehaviourFeedback"
+    "heads", "legs", "legs", "spines", "balanceBehaviourFeedback", "randomLook",
+    "headDodgeBehaviourInterface", "headAvoidBehaviourInterface",
+    "characteristicsBehaviourInterface", "propertiesBehaviourInterface",
+    "idleAwakeBehaviourInterface", "observeBehaviourInterface", "eyesBehaviourInterface",
+    "shieldBehaviourInterface", "shieldActionBehaviourInterface", "reachForWorldBehaviourInterface"
   };
   EPH_ASSERT(index >= 0 && index < kNumChildModules);
   return names[index];
@@ -517,8 +645,11 @@ void MyNetwork::combineUpdateInputs()
   {
     // in.centreOfShoulders = bodyFrame.feedIn.averageShoulders
     arms[i].in.centreOfShoulders = bodyFrame.feedIn.averageShoulders;
-    // TODO(port): in.limbStiffnessReduction / limbControlCompensationReduction / limbDampingRatioReduction
-    // come from the characteristics behaviour interface (not ported yet) - left at 0 (no reduction).
+    // in.limb*Reduction = characteristicsBehaviourInterface.out.arm*Reduction[i]
+    arms[i].in.limbStiffnessReduction = characteristicsBehaviourInterface.out.armStrengthReduction[i];
+    arms[i].in.limbControlCompensationReduction =
+      characteristicsBehaviourInterface.out.armControlCompensationReduction[i];
+    arms[i].in.limbDampingRatioReduction = characteristicsBehaviourInterface.out.armDampingRatioReduction[i];
     // writhe.in.writheParams = writheBehaviourInterface.out.armsParams[i]
     arms[i].m_writhe.in.writheParams = writheBehaviourInterface.out.armsParams[i];
     arms[i].m_writhe.in.writheParamsImportance = writheBehaviourInterface.out.armsParamsImportance[i];
@@ -526,6 +657,31 @@ void MyNetwork::combineUpdateInputs()
     arms[i].m_brace.in.braceHazard = hazardManagement.m_hazardResponse.out.braceHazard;
     arms[i].m_brace.in.braceHazardImportance = hazardManagement.m_hazardResponse.out.braceHazardImportance;
     arms[i].m_brace.in.protectState = hazardManagement.m_chestImpactPredictor.feedIn.chestState;
+    // spin.in.rotationRequest = hazardManagement.freeFallManagement.out.armsSpinRotationRequest
+    // (reference: priority(upperBody.out.rotationRequest, armsWindmillBehaviourInterface
+    // .targetRequests[i]) - neither exists in this port; FreeFall drives it directly, and its
+    // requests carry zero rotation while armsAmount stays at its authored default of 0)
+    arms[i].m_spin.in.rotationRequest = hazardManagement.m_freeFallManagement.out.armsSpinRotationRequest;
+    arms[i].m_spin.in.rotationRequestImportance =
+      hazardManagement.m_freeFallManagement.out.armsSpinRotationRequestImportance;
+    // spin.in.ignoreContacts = winnerTakesAll(grab.isHanging [not ported],
+    //   hazardManagement.freeFallManagement.out.isInFreefall)
+    arms[i].m_spin.in.ignoreContacts = hazardManagement.m_freeFallManagement.out.isInFreefall;
+    arms[i].m_spin.in.ignoreContactsImportance = hazardManagement.m_freeFallManagement.out.isInFreefallImportance;
+    // reachForWorld.in.limbControl / reachParams = winnerTakesAll(arms[i].grab.out.* [not
+    //   ported], reachForWorldBehaviourInterface.out.*[i]) - only the BI drives them here
+    arms[i].m_reachForWorld.in.limbControl = reachForWorldBehaviourInterface.out.limbControls[i];
+    arms[i].m_reachForWorld.in.limbControlImportance =
+      reachForWorldBehaviourInterface.out.limbControlsImportance[i];
+    arms[i].m_reachForWorld.in.reachParams = reachForWorldBehaviourInterface.out.reachParams[i];
+    arms[i].m_reachForWorld.in.reachParamsImportance =
+      reachForWorldBehaviourInterface.out.reachParamsImportance[i];
+    // reachForWorld.in.supportAmount = bodyFrame.feedOut.supportAmount;
+    // reachForWorld.in.supportTM = bodyFrame.bodyBalance.out.supportTM
+    arms[i].m_reachForWorld.in.supportAmount = bodyFrame.feedOut.supportAmount;
+    arms[i].m_reachForWorld.in.supportAmountImportance = 1.0f;
+    arms[i].m_reachForWorld.in.supportTM = bodyFrame.m_bodyBalance.out.supportTM;
+    arms[i].m_reachForWorld.in.supportTMImportance = bodyFrame.m_bodyBalance.out.supportTMImportance;
   }
   for (uint32_t i = 0; i < NetworkConstants::networkMaxNumLegs; ++i)
   {
@@ -533,7 +689,11 @@ void MyNetwork::combineUpdateInputs()
     legs[i].in.centreOfHips = bodyFrame.feedIn.averageHips;
     // in.centreOfSupport = bodyFrame.feedIn.averageOfSupportingFeet
     legs[i].in.centreOfSupport = bodyFrame.feedIn.averageOfSupportingFeet;
-    // TODO(port): limb reductions from the characteristics behaviour interface.
+    // in.limb*Reduction = characteristicsBehaviourInterface.out.leg*Reduction[i]
+    legs[i].in.limbStiffnessReduction = characteristicsBehaviourInterface.out.legStrengthReduction[i];
+    legs[i].in.limbControlCompensationReduction =
+      characteristicsBehaviourInterface.out.legControlCompensationReduction[i];
+    legs[i].in.limbDampingRatioReduction = characteristicsBehaviourInterface.out.legDampingRatioReduction[i];
     // writhe.in.writheParams = writheBehaviourInterface.out.legsParams[i]
     legs[i].m_writhe.in.writheParams = writheBehaviourInterface.out.legsParams[i];
     legs[i].m_writhe.in.writheParamsImportance = writheBehaviourInterface.out.legsParamsImportance[i];
@@ -543,6 +703,31 @@ void MyNetwork::combineUpdateInputs()
     legs[i].m_brace.in.protectState = hazardManagement.m_chestImpactPredictor.feedIn.chestState;
     // brace.in.shouldBrace = hazardManagement.braceChooser.out.shouldBrace[i]
     legs[i].m_brace.in.shouldBrace = hazardManagement.m_braceChooser.out.shouldBrace[i];
+    // spin.in.rotationRequest = hazardManagement.freeFallManagement.out.legsSpinRotationRequest
+    // (reference: priority(lowerBody.out.rotationRequest, legsPedalBehaviourInterface
+    // .targetRequests[i]) - neither exists in this port; FreeFall drives it directly)
+    legs[i].m_spin.in.rotationRequest = hazardManagement.m_freeFallManagement.out.legsSpinRotationRequest;
+    legs[i].m_spin.in.rotationRequestImportance =
+      hazardManagement.m_freeFallManagement.out.legsSpinRotationRequestImportance;
+    // spin.in.ignoreContacts = winnerTakesAll(grab.isHanging [not ported],
+    //   hazardManagement.freeFallManagement.out.isInFreefall)
+    legs[i].m_spin.in.ignoreContacts = hazardManagement.m_freeFallManagement.out.isInFreefall;
+    legs[i].m_spin.in.ignoreContactsImportance = hazardManagement.m_freeFallManagement.out.isInFreefallImportance;
+    // LegPose high importance pose input = priority(animateBehaviourInterface
+    //   .legPoseHighPriority [not ported], shieldBehaviourInterface.out.legPose[i],
+    //   shieldActionBehaviourInterface.out.legPose[i]); the shield poses only carry importance
+    //   while shielding (the interfaces gate their outputs - no phantom behaviour)
+    if (shieldActionBehaviourInterface.out.legPoseImportance[i] >
+        shieldBehaviourInterface.out.legPoseImportance[i])
+    {
+      legs[i].m_pose.in.poseHighImp = shieldActionBehaviourInterface.out.legPose[i];
+      legs[i].m_pose.in.poseHighImpImportance = shieldActionBehaviourInterface.out.legPoseImportance[i];
+    }
+    else
+    {
+      legs[i].m_pose.in.poseHighImp = shieldBehaviourInterface.out.legPose[i];
+      legs[i].m_pose.in.poseHighImpImportance = shieldBehaviourInterface.out.legPoseImportance[i];
+    }
   }
   for (uint32_t i = 0; i < NetworkConstants::networkMaxNumHeads; ++i)
   {
@@ -556,9 +741,11 @@ void MyNetwork::combineUpdateInputs()
     heads[i].m_support.in.desiredHeadRelChestOrientationImportance =
       balanceManagement.out.headRelChestOrientationImportance[i];
     // in.lookTarget = winnerTakesAll(lookBehaviourInterface.out.target,
-    //   hazardManagement.freeFallManagement.out.focalCentre)
-    // NOTE: the reference also blends in a hazard-look target from ImpactPredictor and a
-    // stepping-direction look target; only Look and FreeFall are wired here for now.
+    //   hazardManagement.freeFallManagement.out.focalCentre, randomLook.out.lookTarget,
+    //   observeBI.out.focalCentre, hazardManagement.chestImpactPredictor.out.focalCentre,
+    //   reachForWorldBI.out.lookTarget)
+    // NOTE: the reference junction also has stepping-direction (steppingBalance), reachForBody,
+    // grabDetection and grab look targets - not ported.
     if (hazardManagement.m_freeFallManagement.out.focalCentreImportance > lookBehaviourInterface.out.targetImportance)
     {
       heads[i].in.lookTarget = hazardManagement.m_freeFallManagement.out.focalCentre;
@@ -569,22 +756,94 @@ void MyNetwork::combineUpdateInputs()
       heads[i].in.lookTarget = lookBehaviourInterface.out.target;
       heads[i].in.lookTargetImportance = lookBehaviourInterface.out.targetImportance;
     }
-    // TODO(port): limb reductions from the characteristics behaviour interface.
+    if (randomLook.out.lookTargetImportance > heads[i].in.lookTargetImportance)
+    {
+      heads[i].in.lookTarget = randomLook.out.lookTarget;
+      heads[i].in.lookTargetImportance = randomLook.out.lookTargetImportance;
+    }
+    // winnerTakesAll contender: observeBehaviourInterface.out.focalCentre (inert while its
+    // feedIn metric stays 0 - no EnvironmentAwareness producer in this port)
+    if (observeBehaviourInterface.out.focalCentreImportance > heads[i].in.lookTargetImportance)
+    {
+      heads[i].in.lookTarget = observeBehaviourInterface.out.focalCentre;
+      heads[i].in.lookTargetImportance = observeBehaviourInterface.out.focalCentreImportance;
+    }
+    // winnerTakesAll contender: hazardManagement.chestImpactPredictor.out.focalCentre (look at
+    // the incoming hazard; edge 4 of the reference HeadEyes target junction)
+    if (hazardManagement.m_chestImpactPredictor.out.focalCentreImportance > heads[i].in.lookTargetImportance)
+    {
+      heads[i].in.lookTarget = hazardManagement.m_chestImpactPredictor.out.focalCentre;
+      heads[i].in.lookTargetImportance = hazardManagement.m_chestImpactPredictor.out.focalCentreImportance;
+    }
+    // winnerTakesAll contender: reachForWorldBehaviourInterface.out.lookTarget (edge 7 of the
+    // reference junction; only carries importance while a reach with a look weight is active)
+    if (reachForWorldBehaviourInterface.out.lookTargetImportance > heads[i].in.lookTargetImportance)
+    {
+      heads[i].in.lookTarget = reachForWorldBehaviourInterface.out.lookTarget;
+      heads[i].in.lookTargetImportance = reachForWorldBehaviourInterface.out.lookTargetImportance;
+    }
+    // in.limb*Reduction = characteristicsBehaviourInterface.out.head*Reduction[i]
+    heads[i].in.limbStiffnessReduction = characteristicsBehaviourInterface.out.headStrengthReduction[i];
+    heads[i].in.limbControlCompensationReduction =
+      characteristicsBehaviourInterface.out.headControlCompensationReduction[i];
+    heads[i].in.limbDampingRatioReduction = characteristicsBehaviourInterface.out.headDampingRatioReduction[i];
+    // dodge.in.dodgeHazard = average(hazardManagement.hazardResponse.out.dodgeHazard,
+    //   headDodgeBehaviourInterface.out.dodgeHazard)
+    heads[i].m_dodge.in.dodgeHazardImportance = combineAverageDodgeHazard(
+      heads[i].m_dodge.in.dodgeHazard,
+      hazardManagement.m_hazardResponse.out.dodgeHazard,
+      hazardManagement.m_hazardResponse.out.dodgeHazardImportance,
+      headDodgeBehaviourInterface.out.dodgeHazard,
+      headDodgeBehaviourInterface.out.dodgeHazardImportance);
+    // avoid.in.avoidTarget = priority(hazardManagement.hazardResponse.out.avoidTarget
+    //   (environmental path, from ImpactPredictor's possible-future-hazard track),
+    //   headAvoidBehaviourInterface.out.avoidTarget); avoidRadius/twoSided come directly from
+    //   the behaviour interface in the reference too.
+    heads[i].m_avoid.in.avoidTargetImportance = combinePrioritySpatialTarget(
+      heads[i].m_avoid.in.avoidTarget,
+      hazardManagement.m_hazardResponse.out.avoidTarget,
+      hazardManagement.m_hazardResponse.out.avoidTargetImportance,
+      headAvoidBehaviourInterface.out.avoidTarget,
+      headAvoidBehaviourInterface.out.avoidTargetImportance);
+    heads[i].m_avoid.in.avoidRadius = headAvoidBehaviourInterface.out.avoidRadius;
+    heads[i].m_avoid.in.avoidRadiusImportance = headAvoidBehaviourInterface.out.avoidRadiusImportance;
+    heads[i].m_avoid.in.twoSidedTarget = headAvoidBehaviourInterface.out.twoSidedTarget;
+    // HeadPose high importance pose input = priority(animateBehaviourInterface
+    //   .headPoseHighPriority [not ported], shieldBehaviourInterface.out.headPose[i],
+    //   shieldActionBehaviourInterface.out.headPose[i]); the shield poses only carry importance
+    //   while shielding (the interfaces gate their outputs - no phantom behaviour)
+    if (shieldActionBehaviourInterface.out.headPoseImportance[i] >
+        shieldBehaviourInterface.out.headPoseImportance[i])
+    {
+      heads[i].m_pose.in.poseHighImp = shieldActionBehaviourInterface.out.headPose[i];
+      heads[i].m_pose.in.poseHighImpImportance = shieldActionBehaviourInterface.out.headPoseImportance[i];
+    }
+    else
+    {
+      heads[i].m_pose.in.poseHighImp = shieldBehaviourInterface.out.headPose[i];
+      heads[i].m_pose.in.poseHighImpImportance = shieldBehaviourInterface.out.headPoseImportance[i];
+    }
   }
   for (uint32_t i = 0; i < NetworkConstants::networkMaxNumSpines; ++i)
   {
     // in.endRotationRequest = priority(upperBody.out.oneWayRotationRequest,
-    //   hazardManagement.shieldManagement.spineRotationRequest[not ported],
+    //   hazardManagement.shieldManagement.out.spineRotationRequest[i],
     //   hazardManagement.freeFallManagement.out.spineRotationRequest)
-    if (hazardManagement.m_freeFallManagement.out.spineRotationRequestImportance > upperBody.out.oneWayRotationRequestImportance)
+    spines[i].in.endRotationRequest = upperBody.out.oneWayRotationRequest;
+    spines[i].in.endRotationRequestImportance = upperBody.out.oneWayRotationRequestImportance;
+    if (hazardManagement.m_shieldManagement.out.spineRotationRequestImportance[i] >
+        spines[i].in.endRotationRequestImportance)
+    {
+      spines[i].in.endRotationRequest = hazardManagement.m_shieldManagement.out.spineRotationRequest[i];
+      spines[i].in.endRotationRequestImportance =
+        hazardManagement.m_shieldManagement.out.spineRotationRequestImportance[i];
+    }
+    if (hazardManagement.m_freeFallManagement.out.spineRotationRequestImportance >
+        spines[i].in.endRotationRequestImportance)
     {
       spines[i].in.endRotationRequest = hazardManagement.m_freeFallManagement.out.spineRotationRequest;
-      spines[i].in.endRotationRequestImportance = hazardManagement.m_freeFallManagement.out.spineRotationRequestImportance;
-    }
-    else
-    {
-      spines[i].in.endRotationRequest = upperBody.out.oneWayRotationRequest;
-      spines[i].in.endRotationRequestImportance = upperBody.out.oneWayRotationRequestImportance;
+      spines[i].in.endRotationRequestImportance =
+        hazardManagement.m_freeFallManagement.out.spineRotationRequestImportance;
     }
     // in.rootRotationRequest = lowerBody.out.oneWayRotationRequest
     spines[i].in.rootRotationRequest = lowerBody.out.oneWayRotationRequest;
@@ -601,12 +860,34 @@ void MyNetwork::combineUpdateInputs()
     spines[i].in.pelvisControlledAmount = lowerBody.feedIn.controlledAmount;
     // in.chestControlledAmount = upperBody.feedIn.controlledAmount
     spines[i].in.chestControlledAmount = upperBody.feedIn.controlledAmount;
-    // in.defaultPoseWeight = winnerTakesAll(idleAwakeBehaviourInterface.useSpineDefaultPose [not ported],
+    // in.defaultPoseWeight = winnerTakesAll(idleAwakeBehaviourInterface.out.useSpineDefaultPose,
     //   bodyFrame.feedOut.supportAmount)
-    spines[i].in.defaultPoseWeight = bodyFrame.feedOut.supportAmount;
+    spines[i].in.defaultPoseWeight =
+      idleAwakeBehaviourInterface.out.useSpineDefaultPose > bodyFrame.feedOut.supportAmount
+        ? idleAwakeBehaviourInterface.out.useSpineDefaultPose : bodyFrame.feedOut.supportAmount;
+    // in.limb*Reduction = characteristicsBehaviourInterface.out.spine*Reduction[i]
+    spines[i].in.limbStiffnessReduction = characteristicsBehaviourInterface.out.spineStrengthReduction[i];
+    spines[i].in.limbControlCompensationReduction =
+      characteristicsBehaviourInterface.out.spineControlCompensationReduction[i];
+    spines[i].in.limbDampingRatioReduction = characteristicsBehaviourInterface.out.spineDampingRatioReduction[i];
     // writhe.in.writheParams = writheBehaviourInterface.out.spinesParams[i]
     spines[i].m_writhe.in.writheParams = writheBehaviourInterface.out.spinesParams[i];
     spines[i].m_writhe.in.writheParamsImportance = writheBehaviourInterface.out.spinesParamsImportance[i];
+    // SpinePose high importance pose input = priority(animateBehaviourInterface
+    //   .spinePoseHighPriority [not ported], shieldBehaviourInterface.out.spinePose[i],
+    //   shieldActionBehaviourInterface.out.spinePose[i]); the shield poses only carry importance
+    //   while shielding (the interfaces gate their outputs - no phantom behaviour)
+    if (shieldActionBehaviourInterface.out.spinePoseImportance[i] >
+        shieldBehaviourInterface.out.spinePoseImportance[i])
+    {
+      spines[i].m_pose.in.poseHighImp = shieldActionBehaviourInterface.out.spinePose[i];
+      spines[i].m_pose.in.poseHighImpImportance = shieldActionBehaviourInterface.out.spinePoseImportance[i];
+    }
+    else
+    {
+      spines[i].m_pose.in.poseHighImp = shieldBehaviourInterface.out.spinePose[i];
+      spines[i].m_pose.in.poseHighImpImportance = shieldBehaviourInterface.out.spinePoseImportance[i];
+    }
 
     // SpineSupport inputs:
     // in.desiredEndRotationRelRoot = priority(spines[i].feedOut.desiredEndRotationRelRoot,
@@ -629,12 +910,13 @@ void MyNetwork::combineUpdateInputs()
     spines[i].m_support.feedIn.targetPelvisTM = bodyFrame.m_bodyBalance.out.targetPelvisTM;
     spines[i].m_support.feedIn.targetPelvisTMImportance = bodyFrame.m_bodyBalance.out.targetPelvisTMImportance;
 
-    // SpineControl input: in.dampingIncrease = priority(reachForWorldBI [not ported],
-    //   grab [not ported], bodyFrame.bodyBalance.out.spineDampingIncrease)
+    // SpineControl input: in.dampingIncrease = priority(reachForWorldBI.out.spineDampingIncrease,
+    //   grab [not ported], bodyFrame.bodyBalance.out.spineDampingIncrease). NOTE: in the reference
+    //   bodyBalance always emits with importance 1.0 and, being the last priority edge, it shadows
+    //   the earlier ones (Junction::combinePriority bails on the last >=0.999 edge) - so this is
+    //   just the bodyBalance value there too, and the reachForWorldBI edge is effectively dead.
     spines[i].m_control.in.dampingIncrease = bodyFrame.m_bodyBalance.out.spineDampingIncrease;
     spines[i].m_control.in.dampingIncreaseImportance = 1.0f;
-
-    // TODO(port): limb reductions from the characteristics behaviour interface.
   }
 
   // Standing support and step inputs from the balance network modules.
@@ -784,6 +1066,22 @@ void MyNetwork::combineUpdateInputs()
       {
         arms[i].m_pose.in.poseLowImpImportance = 0.0f;
       }
+    }
+
+    // ArmPose high importance pose input = priority(animateBehaviourInterface
+    //   .armPoseHighPriority [not ported], shieldBehaviourInterface.out.armPose[i],
+    //   shieldActionBehaviourInterface.out.armPose[i]); the shield poses only carry importance
+    //   while shielding (the interfaces gate their outputs - no phantom behaviour)
+    if (shieldActionBehaviourInterface.out.armPoseImportance[i] >
+        shieldBehaviourInterface.out.armPoseImportance[i])
+    {
+      arms[i].m_pose.in.poseHighImp = shieldActionBehaviourInterface.out.armPose[i];
+      arms[i].m_pose.in.poseHighImpImportance = shieldActionBehaviourInterface.out.armPoseImportance[i];
+    }
+    else
+    {
+      arms[i].m_pose.in.poseHighImp = shieldBehaviourInterface.out.armPose[i];
+      arms[i].m_pose.in.poseHighImpImportance = shieldBehaviourInterface.out.armPoseImportance[i];
     }
   }
 }
@@ -1134,10 +1432,97 @@ void MyNetwork::executeNetworkUpdate(float timeStep)
 {
   DebugInterface* dbg = getDebugInterface();
 
-  // 1. The behaviour interface converts the behaviour parameters into the network inputs.
+  // 1. The behaviour interfaces convert the behaviour parameters into the network inputs.
+  // Characteristics and properties run first: the limb/balance reductions and the network-wide
+  // properties they produce are consumed by the other interfaces and modules below.
+  characteristicsBehaviourInterface.update(timeStep, dbg);
+  propertiesBehaviourInterface.update(timeStep, dbg);
+  // balanceBI.in.leg/armStrengthReduction = characteristicsBI.out.* (the reference feeds these
+  // from the Characteristics behaviour the same way)
+  for (uint32_t i = 0; i < NetworkConstants::networkMaxNumLegs; ++i)
+  {
+    balanceBehaviourInterface.in.legStrengthReduction[i] =
+      characteristicsBehaviourInterface.out.legStrengthReduction[i];
+  }
+  for (uint32_t i = 0; i < NetworkConstants::networkMaxNumArms; ++i)
+  {
+    balanceBehaviourInterface.in.armStrengthReduction[i] =
+      characteristicsBehaviourInterface.out.armStrengthReduction[i];
+  }
   balanceBehaviourInterface.update(timeStep, dbg);
   lookBehaviourInterface.update(timeStep, dbg);
   writheBehaviourInterface.update(timeStep, dbg);
+  idleAwakeBehaviourInterface.update(timeStep, dbg);
+  observeBehaviourInterface.update(timeStep, dbg);
+  // randomLook.in.randomLookParameters = priority(idleAwakeBehaviourInterface.out
+  //   .randomLookParameters, writheBehaviourInterface.out.randomLookParameters) - the IdleAwake
+  // output already arrives pre-scaled (radians / network units) from its own update.
+  if (idleAwakeBehaviourInterface.out.randomLookParametersImportance >
+      writheBehaviourInterface.out.randomLookParametersImportance)
+  {
+    const RandomLookParameters& src = idleAwakeBehaviourInterface.out.randomLookParameters;
+    RandomLook::Params p;
+    p.lookTimescale = src.lookTimescale;
+    p.lookAmount = src.lookAmount;
+    p.lookRangeUpDown = src.lookRangeUpDown;
+    p.lookRangeSideways = src.lookRangeSideways;
+    p.lookWithWholeBody = src.lookWithWholeBody;
+    p.lookFocusDistance = src.lookFocusDistance;
+    p.lookVerticalOffset = src.lookVerticalOffset;
+    p.lookTransitionTime = src.lookTransitionTime;
+    randomLook.in.randomLookParameters = p;
+    randomLook.in.randomLookParametersImportance =
+      idleAwakeBehaviourInterface.out.randomLookParametersImportance;
+  }
+  else
+  {
+    randomLook.in.randomLookParameters = writheBehaviourInterface.out.randomLookParameters;
+    randomLook.in.randomLookParametersImportance = writheBehaviourInterface.out.randomLookParametersImportance;
+  }
+  randomLook.update(timeStep, dbg);
+  headDodgeBehaviourInterface.update(timeStep, dbg);
+  headAvoidBehaviourInterface.update(timeStep, dbg);
+  // ShieldAction runs first: while it is active it suppresses the reactive Shield behaviour
+  // (reference: a higher-priority behaviour needing the arms suppresses Shield).
+  shieldActionBehaviourInterface.update(timeStep, dbg);
+  // shieldBI.feedIn.suppress = isBoolSet(grab [not ported],
+  //   hazardManagement.freeFallManagement.out.isInFreefall, shieldActionBI.out.isRunning)
+  shieldBehaviourInterface.feedIn.suppress =
+    (hazardManagement.m_freeFallManagement.out.isInFreefallImportance > 0.0f &&
+     hazardManagement.m_freeFallManagement.out.isInFreefall) ||
+    shieldActionBehaviourInterface.out.isRunning;
+  shieldBehaviourInterface.update(timeStep, dbg);
+  reachForWorldBehaviourInterface.update(timeStep, dbg);
+  // hazardManagement.shieldManagement inputs from the shield behaviour interfaces (reference:
+  // in.shieldParameters = shieldBI.out.shieldParameters; in.directionToHazard =
+  // winnerTakesAll(hazardResponse.out.shieldDirectionToHazard [ported into ShieldManagement
+  // itself in this engine], shieldActionBI.out.shieldActionDirectionToHazard);
+  // smoothReturnTP/turnAwayScale = priority(shieldBI, shieldActionBI))
+  hazardManagement.m_shieldManagement.in.shieldParameters = shieldBehaviourInterface.out.shieldParameters;
+  hazardManagement.m_shieldManagement.in.shieldParametersImportance =
+    shieldBehaviourInterface.out.shieldParametersImportance;
+  hazardManagement.m_shieldManagement.in.directionToHazard =
+    shieldActionBehaviourInterface.out.shieldActionDirectionToHazard;
+  hazardManagement.m_shieldManagement.in.directionToHazardImportance =
+    shieldActionBehaviourInterface.out.shieldActionDirectionToHazardImportance;
+  if (shieldActionBehaviourInterface.out.smoothReturnTPImportance >
+      shieldBehaviourInterface.out.smoothReturnTPImportance)
+  {
+    hazardManagement.m_shieldManagement.in.smoothReturnTP = shieldActionBehaviourInterface.out.smoothReturnTP;
+  }
+  else
+  {
+    hazardManagement.m_shieldManagement.in.smoothReturnTP = shieldBehaviourInterface.out.smoothReturnTP;
+  }
+  if (shieldActionBehaviourInterface.out.turnAwayScaleImportance >
+      shieldBehaviourInterface.out.turnAwayScaleImportance)
+  {
+    hazardManagement.m_shieldManagement.in.turnAwayScale = shieldActionBehaviourInterface.out.turnAwayScale;
+  }
+  else
+  {
+    hazardManagement.m_shieldManagement.in.turnAwayScale = shieldBehaviourInterface.out.turnAwayScale;
+  }
   hazardManagement.update(timeStep, dbg);
 
   // 2. Balance management: the static and stepping balance modules (need the BI outputs from this
@@ -1230,8 +1615,106 @@ void MyNetwork::combineFeedbackInputs()
   lowerBody.feedIn.oneWayRotationRequestImportance = spines[0].feedOut.downstreamOnlyRotationRequestImportance;
   lowerBody.feedIn.oneWayTranslationRequest = spines[0].feedOut.downstreamOnlyTranslationRequest;
   lowerBody.feedIn.oneWayTranslationRequestImportance = spines[0].feedOut.downstreamOnlyTranslationRequestImportance;
-  // TODO(port): feedIn.rotationRequest / translationRequest come from the brace/reach/dodge modules
-  // (not ported yet) - left at defaults.
+  // feedIn.rotationRequest = average(heads[0].point/avoid/dodge.feedOut.rootRotationRequest,
+  //   arms[*].brace.feedOut.rootRotationRequest,
+  //   arms[*].reachForWorld.feedOut.rootRotationRequest,
+  //   arms[*].holdingSupport.feedOut.rootRotationRequest [not ported]) - upper body only
+  //   (reference: BodySectionPackaging junc_feedIn_rotationRequest, 9-edge average)
+  {
+    const RotationRequest values[] =
+    {
+      heads[0].m_point.feedOut.rootRotationRequest,
+      heads[0].m_avoid.feedOut.rootRotationRequest,
+      heads[0].m_dodge.feedOut.rootRotationRequest,
+      arms[0].m_brace.feedOut.rootRotationRequest,
+      arms[1].m_brace.feedOut.rootRotationRequest,
+      arms[0].m_reachForWorld.feedOut.rootRotationRequest,
+      arms[1].m_reachForWorld.feedOut.rootRotationRequest
+    };
+    const float importances[] =
+    {
+      heads[0].m_point.feedOut.rootRotationRequestImportance,
+      heads[0].m_avoid.feedOut.rootRotationRequestImportance,
+      heads[0].m_dodge.feedOut.rootRotationRequestImportance,
+      arms[0].m_brace.feedOut.rootRotationRequestImportance,
+      arms[1].m_brace.feedOut.rootRotationRequestImportance,
+      arms[0].m_reachForWorld.feedOut.rootRotationRequestImportance,
+      arms[1].m_reachForWorld.feedOut.rootRotationRequestImportance
+    };
+    upperBody.feedIn.rotationRequestImportance = combineAverageRequests(
+      upperBody.feedIn.rotationRequest, values, importances, 7);
+  }
+  // feedIn.translationRequest = average(heads[0].dodge/avoid.feedOut.rootTranslationRequest,
+  //   arms[*].reachForWorld.feedOut.chestTranslationRequest,
+  //   arms[*].reachForBodyPart.feedOut.chestTranslationRequest [not ported])
+  // (reference: junc_feedIn_translationRequest, 6-edge average)
+  {
+    const TranslationRequest values[] =
+    {
+      heads[0].m_dodge.feedOut.rootTranslationRequest,
+      heads[0].m_avoid.feedOut.rootTranslationRequest,
+      arms[0].m_reachForWorld.feedOut.chestTranslationRequest,
+      arms[1].m_reachForWorld.feedOut.chestTranslationRequest
+    };
+    const float importances[] =
+    {
+      heads[0].m_dodge.feedOut.rootTranslationRequestImportance,
+      heads[0].m_avoid.feedOut.rootTranslationRequestImportance,
+      arms[0].m_reachForWorld.feedOut.chestTranslationRequestImportance,
+      arms[1].m_reachForWorld.feedOut.chestTranslationRequestImportance
+    };
+    upperBody.feedIn.translationRequestImportance = combineAverageRequests(
+      upperBody.feedIn.translationRequest, values, importances, 4);
+  }
+  // Note: the reference's lower body also has junc_rotationRequest =
+  // average(legs[*].brace.feedOut.rootRotationRequest), but the reference LegBrace never emits
+  // that output (dead wiring) - not ported.
+  // randomLook.feedIn.headPosition = heads[0].feedOut.currEndPartPosition (reference wires the
+  // single head's position directly - MORPH-19576)
+  randomLook.feedIn.headPosition = heads[0].feedOut.currEndPartPosition;
+  randomLook.feedIn.headPositionImportance = 1.0f;
+  // idleAwakeBI.feedIn: support/contact/stepping state (reference sources:
+  // bodyFrame.feedOut.supportAmount, spines[0].feedOut.inContact, limb inContact flags,
+  // max of the standing-support amounts, bodyBalance.feedOut.isStepping)
+  idleAwakeBehaviourInterface.feedIn.supportAmount = bodyFrame.feedOut.supportAmount;
+  idleAwakeBehaviourInterface.feedIn.spineInContact = spines[0].feedOut.inContact;
+  idleAwakeBehaviourInterface.feedIn.headsInContact = heads[0].feedOut.inContact;
+  idleAwakeBehaviourInterface.feedIn.legsInContact = legs[0].feedOut.inContact || legs[1].feedOut.inContact;
+  idleAwakeBehaviourInterface.feedIn.armsInContact = arms[0].feedOut.inContact || arms[1].feedOut.inContact;
+  idleAwakeBehaviourInterface.feedIn.armOrLegSupportAmount = maximum(
+    maximum(arms[0].m_standingSupport.feedOut.supportAmount, arms[1].m_standingSupport.feedOut.supportAmount),
+    maximum(legs[0].m_standingSupport.feedOut.supportAmount, legs[1].m_standingSupport.feedOut.supportAmount));
+  idleAwakeBehaviourInterface.feedIn.isStepping = bodyFrame.m_bodyBalance.feedOut.isStepping;
+  // eyesBI.feedIn = heads[0].eyes.feedOut (focalRadius has no producer in this port - left at 0)
+  eyesBehaviourInterface.feedIn.focalDirection = heads[0].m_eyes.feedOut.focalDirection;
+  eyesBehaviourInterface.feedIn.focalCentre = heads[0].m_eyes.feedOut.focalCentre;
+  // Shield behaviour interface feedback inputs = hazardManagement.shieldManagement.feedOut
+  // (one-frame lag, as everywhere else - shieldManagement.feedback runs after this combine).
+  // TODO(port): feedOut.driveCompensationScale has no consumer - in the reference it multiplies
+  // each limb's normalDriveCompensation, and this port's limbs have no such scaling input.
+  {
+    const ShieldManagement::FeedbackOutputs& smOut = hazardManagement.m_shieldManagement.feedOut;
+    shieldBehaviourInterface.feedIn.yawAngle = smOut.shieldSpineYawAngle;
+    shieldBehaviourInterface.feedIn.yawAngleImportance = smOut.shieldSpineYawAngleImportance;
+    shieldBehaviourInterface.feedIn.hazardAngle = smOut.hazardAngle;
+    shieldBehaviourInterface.feedIn.doShieldWithUpperBody = smOut.doShieldWithUpperBody;
+    shieldBehaviourInterface.feedIn.doShieldWithLowerBody = smOut.doShieldWithLowerBody;
+    shieldBehaviourInterface.feedIn.driveCompensationScale = smOut.driveCompensationScale;
+    // shieldActionBI.feedIn: same sources (plus the pelvis TM, used to aim at the hazard)
+    shieldActionBehaviourInterface.feedIn.hazardAngle = smOut.hazardAngle;
+    shieldActionBehaviourInterface.feedIn.hazardAngleImportance = smOut.hazardAngleImportance;
+    shieldActionBehaviourInterface.feedIn.doShieldWithUpperBody = smOut.doShieldWithUpperBody;
+    shieldActionBehaviourInterface.feedIn.doShieldWithLowerBody = smOut.doShieldWithLowerBody;
+    shieldActionBehaviourInterface.feedIn.currPelvisPartTM = data.spineLimbSharedStates[0].m_rootTM;
+  }
+  // reachForWorldBI.feedIn.distanceToTarget[i] = arms[i].reachForWorld.feedOut.distanceToTarget
+  for (uint32_t i = 0; i < data.numArms; ++i)
+  {
+    reachForWorldBehaviourInterface.feedIn.distanceToTarget[i] =
+      arms[i].m_reachForWorld.feedOut.distanceToTarget;
+    reachForWorldBehaviourInterface.feedIn.distanceToTargetImportance[i] =
+      arms[i].m_reachForWorld.feedOut.distanceToTargetImportance;
+  }
   upperBody.feedIn.inContact =
     heads[0].feedOut.inContact || arms[0].feedOut.inContact || arms[1].feedOut.inContact ||
     spines[0].feedOut.inContact;
@@ -1285,6 +1768,14 @@ void MyNetwork::combineFeedbackInputs()
 
   // feedIn.chestState = spines[0].feedOut.chestState
   bodyFrame.feedIn.chestState = spines[0].feedOut.chestState;
+
+  // bodyFrame.in.instabilityPreparation = hazardManagement.hazardResponse.out
+  // .instabilityPreparation (reference: via a directInput pass-through on hazardManagement.out,
+  // flattened here). bodyFrame.feedback forwards it to feedOut.impendingInstability, which
+  // balanceManagement already consumes (crouch before the impact).
+  bodyFrame.in.instabilityPreparation = hazardManagement.m_hazardResponse.out.instabilityPreparation;
+  bodyFrame.in.instabilityPreparationImportance =
+    hazardManagement.m_hazardResponse.out.instabilityPreparationImportance;
 
   // feedIn.averageShoulders = average(arms[*].feedOut.basePosition)
   if (data.numArms > 0)
@@ -1499,12 +1990,56 @@ void MyNetwork::combineFeedbackInputs()
     //   [not ported], lowerBody.rotate.feedOut.rotationRequest)
     balanceManagement.feedIn.pelvisRotationRequest = lowerBody.m_rotate.feedOut.rotationRequest;
     balanceManagement.feedIn.pelvisRotationRequestImportance = lowerBody.m_rotate.feedOut.rotationRequestImportance;
-    // feedIn.pelvisTranslationRequest = winnerTakesAll of the reach averages
-    //   (only lowerBody.position.feedOut.translationRequest is ported)
-    balanceManagement.feedIn.pelvisTranslationRequest = lowerBody.m_position.feedOut.translationRequest;
-    balanceManagement.feedIn.pelvisTranslationRequestImportance =
-      lowerBody.m_position.feedOut.translationRequestImportance;
-    // TODO(port): pelvis/chestDirectionRequest come from the reach modules (not ported).
+    // feedIn.pelvisTranslationRequest = winnerTakesAll(avgReachForWorldPTR, avgReachForBodyPartPTR
+    //   [not ported]), where avgReachForWorldPTR = average(arms[*].reachForWorld.feedOut
+    //   .pelvisTranslationRequest, lowerBody.position.feedOut.translationRequest)
+    {
+      const TranslationRequest values[] =
+      {
+        arms[0].m_reachForWorld.feedOut.pelvisTranslationRequest,
+        arms[1].m_reachForWorld.feedOut.pelvisTranslationRequest,
+        lowerBody.m_position.feedOut.translationRequest
+      };
+      const float importances[] =
+      {
+        arms[0].m_reachForWorld.feedOut.pelvisTranslationRequestImportance,
+        arms[1].m_reachForWorld.feedOut.pelvisTranslationRequestImportance,
+        lowerBody.m_position.feedOut.translationRequestImportance
+      };
+      balanceManagement.feedIn.pelvisTranslationRequestImportance = combineAverageRequests(
+        balanceManagement.feedIn.pelvisTranslationRequest, values, importances, 3);
+    }
+    // feedIn.pelvisDirectionRequest = winnerTakesAll(avgReachForWorldPDR, avgReachForBodyPartPDR
+    //   [not ported]), avgReachForWorldPDR = average(arms[*].reachForWorld.feedOut
+    //   .pelvisDirectionRequest); same for chestDirectionRequest (CDR)
+    {
+      const DirectionRequest values[] =
+      {
+        arms[0].m_reachForWorld.feedOut.pelvisDirectionRequest,
+        arms[1].m_reachForWorld.feedOut.pelvisDirectionRequest
+      };
+      const float importances[] =
+      {
+        arms[0].m_reachForWorld.feedOut.pelvisDirectionRequestImportance,
+        arms[1].m_reachForWorld.feedOut.pelvisDirectionRequestImportance
+      };
+      balanceManagement.feedIn.pelvisDirectionRequestImportance = combineAverageRequests(
+        balanceManagement.feedIn.pelvisDirectionRequest, values, importances, 2);
+    }
+    {
+      const DirectionRequest values[] =
+      {
+        arms[0].m_reachForWorld.feedOut.chestDirectionRequest,
+        arms[1].m_reachForWorld.feedOut.chestDirectionRequest
+      };
+      const float importances[] =
+      {
+        arms[0].m_reachForWorld.feedOut.chestDirectionRequestImportance,
+        arms[1].m_reachForWorld.feedOut.chestDirectionRequestImportance
+      };
+      balanceManagement.feedIn.chestDirectionRequestImportance = combineAverageRequests(
+        balanceManagement.feedIn.chestDirectionRequest, values, importances, 2);
+    }
     // feedIn.isStepping = bodyFrame.bodyBalance.feedOut.isStepping
     balanceManagement.feedIn.isStepping = bodyFrame.m_bodyBalance.feedOut.isStepping;
   }
@@ -1757,6 +2292,11 @@ void MyNetwork::executeNetworkFeedback(float timeStep)
   hazardManagement.feedback(timeStep, dbg);
   balanceBehaviourInterface.feedback(timeStep, dbg);
   balanceBehaviourFeedback.feedback(timeStep, dbg);
+  observeBehaviourInterface.feedback(timeStep, dbg);
+  eyesBehaviourInterface.feedback(timeStep, dbg);
+  shieldBehaviourInterface.feedback(timeStep, dbg);
+  shieldActionBehaviourInterface.feedback(timeStep, dbg);
+  reachForWorldBehaviourInterface.feedback(timeStep, dbg);
 }
 
 //----------------------------------------------------------------------------------------------------------------------

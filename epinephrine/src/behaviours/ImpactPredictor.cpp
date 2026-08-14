@@ -96,6 +96,7 @@ void ImpactPredictor::feedback(float EPH_UNUSED(timeStep), DebugInterface* pDebu
 {
   feedOut.hazardImportance = 0.0f;
   feedOut.hazardsNotBraceable = false;
+  feedOut.possibleFutureHazardImportance = 0.0f;
 
   const BodyState& chest = feedIn.chestState;
   data.protectSphere.position = chest.position + in.protectParameters.offset;
@@ -226,6 +227,69 @@ void ImpactPredictor::feedback(float EPH_UNUSED(timeStep), DebugInterface* pDebu
 
   // restore for use in update()/next frame
   data.protectSphere.radius = sphereRadius;
+
+  // Now, completely separately, signal patches that are potential future hazards: nearby
+  // objects (within tracking radius) that have had recent movement (detected by their
+  // acceleration). Consumed by HazardResponse for the head avoid target.
+  const Vector3& chestAcc = data.protectSphere.acceleration;
+  float maxAccSqr = 0.0f;
+  float maxAccScale = 1.0f;
+  Vector3 minPos{Vector3::InitZero};
+  int32_t maxI = -1;
+  const float keepTrackRadiusSqr = sqr(in.protectParameters.objectTrackingRadius);
+  for (int32_t i = 0; i < hazardPatchSet.numPatches; ++i)
+  {
+    const Environment::Patch& patch = hazardPatchSet.patches[i];
+    Vector3 nearestPoint;
+    const bool onSurface = patch.nearestPoint(data.protectSphere.position, nearestPoint);
+    const float distSqr = 1e-10f + (nearestPoint - data.protectSphere.position).magnitudeSquared();
+    if (distSqr < keepTrackRadiusSqr)
+    {
+      // Larger distance for less reliable situations (reference: not-on-surface or contact-plane
+      // patches get a 3x error scale - this port has sphere-only patches).
+      const float errorScale = onSurface ? 1.0f : 3.0f;
+      const float accScale = errorScale * (nearestPoint - data.protectSphere.position).magnitudeSquared();
+
+      // Ignore any components of the patch acceleration in the lean direction (coming from the
+      // support direction) when calculating the protect acceleration.
+      Vector3 patchAcc = patch.state.acceleration;
+      float patchAccDotLean = patchAcc.dot(leanDir);
+      patchAccDotLean = maximum(patchAccDotLean, 0.0f);
+      patchAcc -= patchAccDotLean * leanDir;
+      const float minProtectAccSqr = sqr(SCALE_ACCEL(0.5f));
+      const float protectAccSqr =
+        patchAcc.magnitudeSquared() + maximum(chestAcc.magnitudeSquared() - minProtectAccSqr, 0.0f);
+
+      if (protectAccSqr / accScale > maxAccSqr / maxAccScale)
+      {
+        maxAccSqr = protectAccSqr;
+        maxAccScale = accScale;
+        maxI = i;
+        minPos = nearestPoint;
+      }
+    }
+  }
+
+  // If we've found a nearby object that has a large acceleration, send it up as a possible
+  // future hazard.
+  if (maxI != -1)
+  {
+    SpatialTarget vec(minPos, hazardPatchSet.patches[maxI].state.getVelocityAtPoint(minPos));
+    vec.normal = vNormalise(data.protectSphere.position - minPos);
+    // Convert the acceleration from world space *back* to standard character units (as a
+    // fraction of a reference value), so it can be used as a 0 to 1 value, equal importance for
+    // all character sizes.
+    const float accScale = sqrtf(maxAccSqr) *
+      sqr(SCALE_TIME(in.protectParameters.sensitivityToCloseMovements)) / SCALE_DIST(1.0f);
+
+    if (pDebugDrawInst)
+    {
+      pDebugDrawInst->drawPoint(0.5f * (data.protectSphere.position + minPos),
+        accScale * SCALE_DIST(1.0f), Vector3(1.0f, 0.0f, 0.0f));
+    }
+    feedOut.possibleFutureHazard = vec;
+    feedOut.possibleFutureHazardImportance = minimum(accScale, 1.0f);
+  }
 }
 
 } // namespace eph

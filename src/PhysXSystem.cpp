@@ -39,10 +39,21 @@ const float kSkinWidth = 0.01f;
 // the simulation-event callback; eph::ContactFeedback needs them to feed
 // RigPartUserData. eCONTACT_DEFAULT already enables contact solving.
 physx::PxFilterFlags FilterShader(
-    physx::PxFilterObjectAttributes, physx::PxFilterData,
-    physx::PxFilterObjectAttributes, physx::PxFilterData,
+    physx::PxFilterObjectAttributes, physx::PxFilterData filterData0,
+    physx::PxFilterObjectAttributes, physx::PxFilterData filterData1,
     physx::PxPairFlags& pairFlags, const void*, physx::PxU32)
 {
+    // Rig self-collision masks: shapes tagged with the same non-zero group id in word3 suppress
+    // collision for pairs flagged in their word2 bitmask (bit index = the other part's word0).
+    // Everything untagged (word3 == 0) passes through, as before.
+    if (filterData0.word3 != 0 && filterData0.word3 == filterData1.word3)
+    {
+        if (((filterData0.word2 >> filterData1.word0) & 1) != 0 ||
+            ((filterData1.word2 >> filterData0.word0) & 1) != 0)
+        {
+            return physx::PxFilterFlag::eSUPPRESS;
+        }
+    }
     pairFlags = physx::PxPairFlag::eCONTACT_DEFAULT
               | physx::PxPairFlag::eNOTIFY_TOUCH_FOUND
               | physx::PxPairFlag::eNOTIFY_TOUCH_PERSISTS

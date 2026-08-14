@@ -22,7 +22,18 @@
 #include "epinephrine/behaviours/LimbControl.h"
 #include "epinephrine/behaviours/LimbSharedState.h"
 #include "epinephrine/behaviours/HazardManagement.h"
+#include "epinephrine/behaviours/CharacteristicsBehaviourInterface.h"
+#include "epinephrine/behaviours/EyesBehaviourInterface.h"
+#include "epinephrine/behaviours/HeadAvoidBehaviourInterface.h"
+#include "epinephrine/behaviours/HeadDodgeBehaviourInterface.h"
+#include "epinephrine/behaviours/IdleAwakeBehaviourInterface.h"
 #include "epinephrine/behaviours/LookBehaviourInterface.h"
+#include "epinephrine/behaviours/ObserveBehaviourInterface.h"
+#include "epinephrine/behaviours/PropertiesBehaviourInterface.h"
+#include "epinephrine/behaviours/RandomLook.h"
+#include "epinephrine/behaviours/ReachForWorldBehaviourInterface.h"
+#include "epinephrine/behaviours/ShieldActionBehaviourInterface.h"
+#include "epinephrine/behaviours/ShieldBehaviourInterface.h"
 #include "epinephrine/behaviours/Spine.h"
 #include "epinephrine/behaviours/WritheBehaviourInterface.h"
 
@@ -144,6 +155,17 @@ public:
   BalanceBehaviourInterface balanceBehaviourInterface;
   LookBehaviourInterface lookBehaviourInterface;
   WritheBehaviourInterface writheBehaviourInterface;
+  RandomLook randomLook;
+  HeadDodgeBehaviourInterface headDodgeBehaviourInterface;
+  HeadAvoidBehaviourInterface headAvoidBehaviourInterface;
+  CharacteristicsBehaviourInterface characteristicsBehaviourInterface;
+  PropertiesBehaviourInterface propertiesBehaviourInterface;
+  IdleAwakeBehaviourInterface idleAwakeBehaviourInterface;
+  ObserveBehaviourInterface observeBehaviourInterface;
+  EyesBehaviourInterface eyesBehaviourInterface;
+  ShieldBehaviourInterface shieldBehaviourInterface;
+  ShieldActionBehaviourInterface shieldActionBehaviourInterface;
+  ReachForWorldBehaviourInterface reachForWorldBehaviourInterface;
   HazardManagement hazardManagement;
   BalanceManagement balanceManagement;
   BodyFrame bodyFrame;
@@ -167,14 +189,19 @@ public:
 
   enum
   {
-    kNumChildModules = 15, // balanceBehaviourInterface, lookBehaviourInterface,
-                           // writheBehaviourInterface, hazardManagement, balanceManagement,
+    kNumChildModules = 26, // balanceBehaviourInterface, lookBehaviourInterface,
+                           // writheBehaviourInterface, randomLook, headDodge/AvoidBIs,
+                           // characteristics/properties/idleAwake/observe/eyesBIs,
+                           // shieldBI, shieldActionBI, reachForWorldBI,
+                           // hazardManagement, balanceManagement,
                            // bodyFrame, upperBody, lowerBody, 2 arms, 1 head, 2 legs, 1 spine,
                            // balanceBehaviourFeedback
-    kNumModules = 58       // root + children + grand-children (+ head.eyes/head.point per head,
+    kNumModules = 78       // root + children + grand-children (+ head.eyes/point/dodge/avoid
+                           // per head,
                            // + arm/leg/spine.writhe per limb, + arm/leg.brace per limb,
+                           // + arm/leg.spin per limb, + arm.reachForWorld per arm,
                            // + hazardManagement.{chestImpactPredictor,hazardResponse,braceChooser,
-                           //   freeFallManagement})
+                           //   freeFallManagement,shieldManagement})
   };
 
 private:

@@ -2,12 +2,15 @@
 
 #include "Skeleton.h"
 #include "AnimationClip.h"
+#include "SkinnedMesh.h"
 
 #include "ufbx.h"
 
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <unordered_map>
+#include <vector>
 
 namespace CustomEngine
 {
@@ -57,6 +60,150 @@ ufbx_transform LocalTransformRelativeTo(const ufbx_node* node, const ufbx_node* 
   return ufbx_matrix_to_transform(&local);
 }
 
+// Merges every skinned mesh in the scene into `out`, resolving each skin cluster's bone node to
+// its index in `boneNodes` (which is the Skeleton's joint order).
+//
+// Unit handling: vertex positions are scaled to metres like the skeleton's, and the bind matrix
+// (geometry -> bone) is rebased for that scale. For a uniform scale s the rebased matrix is
+// S*M*S^-1, which for a rigid M leaves the rotation alone and scales only the translation.
+void ImportSkin(
+  const ufbx_scene* scene,
+  const std::vector<const ufbx_node*>& boneNodes,
+  float unitScale,
+  SkinnedMesh& out)
+{
+  out.vertices.clear();
+  out.indices.clear();
+  out.geometryToJoint.assign(boneNodes.size() * 16, 0.0f);
+  out.jointIsSkinned.assign(boneNodes.size(), 0);
+  for (size_t j = 0; j < boneNodes.size(); ++j)
+  {
+    float* m = &out.geometryToJoint[j * 16];
+    m[0] = m[5] = m[10] = m[15] = 1.0f;
+  }
+
+  auto jointIndexOf = [&boneNodes](const ufbx_node* node) -> int32_t
+  {
+    if (!node)
+      return -1;
+    for (size_t j = 0; j < boneNodes.size(); ++j)
+    {
+      if (boneNodes[j] == node)
+        return (int32_t)j;
+    }
+    return -1;
+  };
+
+  std::vector<uint32_t> triIndices;
+  for (size_t mi = 0; mi < scene->meshes.count; ++mi)
+  {
+    const ufbx_mesh* mesh = scene->meshes[mi];
+    if (mesh->skin_deformers.count == 0)
+      continue; // static geometry (props, floor meshes): nothing for the rig to drive
+    const ufbx_skin_deformer* skin = mesh->skin_deformers[0];
+
+    // Cluster -> skeleton joint, and the cluster's bind matrix into that joint's slot.
+    std::vector<int32_t> clusterJoint(skin->clusters.count, -1);
+    for (size_t c = 0; c < skin->clusters.count; ++c)
+    {
+      const ufbx_skin_cluster* cluster = skin->clusters[c];
+      const int32_t j = jointIndexOf(cluster->bone_node);
+      clusterJoint[c] = j;
+      if (j < 0)
+        continue;
+      const ufbx_matrix& gb = cluster->geometry_to_bone;
+      float* m = &out.geometryToJoint[(size_t)j * 16];
+      for (int col = 0; col < 3; ++col)
+      {
+        m[col * 4 + 0] = (float)gb.cols[col].x;
+        m[col * 4 + 1] = (float)gb.cols[col].y;
+        m[col * 4 + 2] = (float)gb.cols[col].z;
+        m[col * 4 + 3] = 0.0f;
+      }
+      m[12] = (float)gb.cols[3].x * unitScale;
+      m[13] = (float)gb.cols[3].y * unitScale;
+      m[14] = (float)gb.cols[3].z * unitScale;
+      m[15] = 1.0f;
+      out.jointIsSkinned[(size_t)j] = 1;
+    }
+
+    // Corner -> vertex, de-duplicated on (position index, normal index) - corner indices are
+    // unique per face corner, so keying on them alone would emit three vertices per triangle.
+    // Skinning cost is per unique vertex, and a closed mesh shares most of them.
+    std::unordered_map<uint64_t, int32_t> cornerKeyToVertex;
+    const size_t firstVertex = out.vertices.size();
+
+    triIndices.resize((size_t)mesh->max_face_triangles * 3);
+    for (size_t fi = 0; fi < mesh->faces.count; ++fi)
+    {
+      const ufbx_face face = mesh->faces[fi];
+      const uint32_t numTris =
+        ufbx_triangulate_face(triIndices.data(), triIndices.size(), (ufbx_mesh*)mesh, face);
+      for (uint32_t t = 0; t < numTris * 3; ++t)
+      {
+        const uint32_t corner = triIndices[t];
+        const uint32_t vi = mesh->vertex_indices[corner];
+        const uint32_t ni = mesh->vertex_normal.exists ? mesh->vertex_normal.indices[corner] : 0;
+        const uint64_t key = ((uint64_t)vi << 32) | (uint64_t)ni;
+        auto found = cornerKeyToVertex.find(key);
+        int32_t slot = (found != cornerKeyToVertex.end()) ? found->second : -1;
+        if (slot < 0)
+        {
+          SkinnedMesh::Vertex vertex;
+          const ufbx_vec3 p = ufbx_get_vertex_vec3(&mesh->vertex_position, corner);
+          vertex.pos[0] = (float)p.x * unitScale;
+          vertex.pos[1] = (float)p.y * unitScale;
+          vertex.pos[2] = (float)p.z * unitScale;
+          if (mesh->vertex_normal.exists)
+          {
+            const ufbx_vec3 n = ufbx_get_vertex_vec3(&mesh->vertex_normal, corner);
+            vertex.normal[0] = (float)n.x;
+            vertex.normal[1] = (float)n.y;
+            vertex.normal[2] = (float)n.z;
+          }
+
+          // Top kMaxInfluences weights (ufbx sorts them by decreasing weight), renormalised.
+          if (vi < skin->vertices.count)
+          {
+            const ufbx_skin_vertex& sv = skin->vertices[vi];
+            float total = 0.0f;
+            int used = 0;
+            for (uint32_t w = 0; w < sv.num_weights && used < SkinnedMesh::kMaxInfluences; ++w)
+            {
+              const ufbx_skin_weight& sw = skin->weights[sv.weight_begin + w];
+              const int32_t j = (sw.cluster_index < clusterJoint.size())
+                ? clusterJoint[sw.cluster_index] : -1;
+              if (j < 0 || sw.weight <= 0.0)
+                continue;
+              vertex.joints[used] = j;
+              vertex.weights[used] = (float)sw.weight;
+              total += (float)sw.weight;
+              ++used;
+            }
+            if (total > 1e-6f)
+            {
+              for (int w = 0; w < used; ++w)
+                vertex.weights[w] /= total;
+            }
+          }
+
+          slot = (int32_t)out.vertices.size();
+          out.vertices.push_back(vertex);
+          cornerKeyToVertex.emplace(key, slot);
+        }
+        out.indices.push_back((uint32_t)slot);
+      }
+    }
+
+    if (std::getenv("CE_FBX_DEBUG"))
+    {
+      std::fprintf(stderr, "[FbxImporterDbg] skin mesh '%s': %zu faces -> %zu verts, %zu tris, %zu clusters\n",
+        mesh->name.data, mesh->faces.count, out.vertices.size() - firstVertex,
+        out.indices.size() / 3, skin->clusters.count);
+    }
+  }
+}
+
 } // namespace
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -65,7 +212,8 @@ bool ImportFbx(
   Skeleton& outSkeleton,
   std::vector<AnimationClip>& outClips,
   std::string& outError,
-  float bakeSampleRate)
+  float bakeSampleRate,
+  SkinnedMesh* outSkinnedMesh)
 {
   outSkeleton.joints.clear();
   outClips.clear();
@@ -258,6 +406,9 @@ bool ImportFbx(
     outClips.push_back(std::move(clip));
     ufbx_free_baked_anim(baked);
   }
+
+  if (outSkinnedMesh)
+    ImportSkin(scene, boneNodes, unitScale, *outSkinnedMesh);
 
   ufbx_free_scene(scene);
   return true;

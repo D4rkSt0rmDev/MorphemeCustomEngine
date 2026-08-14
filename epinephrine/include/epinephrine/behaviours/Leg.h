@@ -9,6 +9,7 @@
 #include "epinephrine/behaviours/BehaviourTypes.h"
 #include "epinephrine/behaviours/LegBrace.h"
 #include "epinephrine/behaviours/LegPose.h"
+#include "epinephrine/behaviours/LegSpin.h"
 #include "epinephrine/behaviours/LegStandingSupport.h"
 #include "epinephrine/behaviours/LegStep.h"
 #include "epinephrine/behaviours/LegWrithe.h"
@@ -31,7 +32,7 @@ public:
   // Module API
   void clearAllData() override;
   void entry() override;
-  int32_t getNumChildren() const override { return 5; }
+  int32_t getNumChildren() const override { return 6; }
   Module* getChild(int32_t index) const override;
   const char* getChildName(int32_t index) const override;
   const Module* getOwner() const override;
@@ -109,13 +110,15 @@ public:
   LegStandingSupport m_standingSupport;
   LegStep m_step;
   LegWrithe m_writhe;
+  LegSpin m_spin;
 
   MyNetwork* m_owner;
 
 private:
-  // priority(pose.controlLowImp, brace.control, standingSupport.control, step.control,
-  // writhe.control, pose.controlHighImp) (the remaining priority sources - spin/swing/
-  // sittingSupport/reachReaction - are other leg child modules, ported in later stages)
+  // priority(pose.controlLowImp, spin.control, brace.control, standingSupport.control,
+  // step.control, writhe.control, pose.controlHighImp) (spin takes the wtaSpinSwing slot of
+  // the original junction; the remaining priority sources - swing/sittingSupport/
+  // reachReaction - are other leg child modules, ported in later stages)
   Junction* m_controlJunction;
 };
 

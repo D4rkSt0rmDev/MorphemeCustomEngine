@@ -22,6 +22,7 @@ Leg::Leg(ModuleCon* moduleCon) :
   m_standingSupport(moduleCon),
   m_step(moduleCon),
   m_writhe(moduleCon),
+  m_spin(moduleCon),
   m_owner(0),
   m_controlJunction(0)
 {
@@ -46,18 +47,21 @@ void Leg::create(MyNetwork* owner, int childIndex)
   m_standingSupport.create(this, childIndex);
   m_step.create(this, childIndex);
   m_writhe.create(this, childIndex);
+  m_spin.create(this, childIndex);
 
-  // out.control = priority(pose.controlLowImp, brace.control, standingSupport.control, step.control,
-  // writhe.control, pose.controlHighImp) (the remaining priority sources - spin/swing/
-  // sittingSupport/reachReaction - are other leg child modules, ported in later stages)
-  m_controlJunction = Junction::create(6, Junction::priority);
+  // out.control = priority(pose.controlLowImp, spin.control, brace.control,
+  // standingSupport.control, step.control, writhe.control, pose.controlHighImp) (spin takes
+  // the wtaSpinSwing slot of the original junction; the remaining priority sources are other
+  // leg child modules, ported in later stages)
+  m_controlJunction = Junction::create(7, Junction::priority);
   m_controlJunction->getEdges()[0].reinit((const char*)&m_pose.out.controlLowImp, &m_pose.out.controlLowImpImportance);
-  m_controlJunction->getEdges()[1].reinit((const char*)&m_brace.out.control, &m_brace.out.controlImportance);
-  m_controlJunction->getEdges()[2].reinit(
+  m_controlJunction->getEdges()[1].reinit((const char*)&m_spin.out.control, &m_spin.out.controlImportance);
+  m_controlJunction->getEdges()[2].reinit((const char*)&m_brace.out.control, &m_brace.out.controlImportance);
+  m_controlJunction->getEdges()[3].reinit(
     (const char*)&m_standingSupport.out.control, &m_standingSupport.out.controlImportance);
-  m_controlJunction->getEdges()[3].reinit((const char*)&m_step.out.control, &m_step.out.controlImportance);
-  m_controlJunction->getEdges()[4].reinit((const char*)&m_writhe.out.control, &m_writhe.out.controlImportance);
-  m_controlJunction->getEdges()[5].reinit((const char*)&m_pose.out.controlHighImp, &m_pose.out.controlHighImpImportance);
+  m_controlJunction->getEdges()[4].reinit((const char*)&m_step.out.control, &m_step.out.controlImportance);
+  m_controlJunction->getEdges()[5].reinit((const char*)&m_writhe.out.control, &m_writhe.out.controlImportance);
+  m_controlJunction->getEdges()[6].reinit((const char*)&m_pose.out.controlHighImp, &m_pose.out.controlHighImpImportance);
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -71,22 +75,23 @@ void Leg::clearAllData()
 //----------------------------------------------------------------------------------------------------------------------
 Module* Leg::getChild(int32_t index) const
 {
-  EPH_ASSERT(index >= 0 && index < 5);
+  EPH_ASSERT(index >= 0 && index < 6);
   switch (index)
   {
   case 0: return (Module*)&m_pose;
   case 1: return (Module*)&m_brace;
   case 2: return (Module*)&m_standingSupport;
   case 3: return (Module*)&m_step;
-  default: return (Module*)&m_writhe;
+  case 4: return (Module*)&m_writhe;
+  default: return (Module*)&m_spin;
   }
 }
 
 //----------------------------------------------------------------------------------------------------------------------
 const char* Leg::getChildName(int32_t index) const
 {
-  static const char* names[5] = { "pose", "brace", "standingSupport", "step", "writhe" };
-  EPH_ASSERT(index >= 0 && index < 5);
+  static const char* names[6] = { "pose", "brace", "standingSupport", "step", "writhe", "spin" };
+  EPH_ASSERT(index >= 0 && index < 6);
   return names[index];
 }
 
@@ -141,6 +146,7 @@ void Leg::update(float timeStep, DebugInterface* pDebugDrawInst)
   m_standingSupport.update(timeStep, pDebugDrawInst);
   m_step.update(timeStep, pDebugDrawInst);
   m_writhe.update(timeStep, pDebugDrawInst);
+  m_spin.update(timeStep, pDebugDrawInst);
   out.controlImportance = m_controlJunction->combinePriority(&out.control);
 
   // out.useFullAnkleRange = winnerTakesAll(step.useFullEndJointRange, standingSupport.useFullEndJointRange)
@@ -228,6 +234,7 @@ void Leg::feedback(float timeStep, DebugInterface* pDebugDrawInst)
   feedOut.supportedByConstraint = m_standingSupport.feedOut.supportedByConstraint;
   m_step.feedback(timeStep, pDebugDrawInst);
   m_brace.feedback(timeStep, pDebugDrawInst);
+  m_spin.feedback(timeStep, pDebugDrawInst);
 }
 
 //----------------------------------------------------------------------------------------------------------------------

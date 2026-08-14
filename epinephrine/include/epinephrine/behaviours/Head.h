@@ -7,6 +7,8 @@
 #include "epinephrine/core/Module.h"
 #include "epinephrine/core/DimensionalScaling.h"
 #include "epinephrine/behaviours/BehaviourTypes.h"
+#include "epinephrine/behaviours/HeadAvoid.h"
+#include "epinephrine/behaviours/HeadDodge.h"
 #include "epinephrine/behaviours/HeadEyes.h"
 #include "epinephrine/behaviours/HeadPoint.h"
 #include "epinephrine/behaviours/HeadPose.h"
@@ -30,7 +32,7 @@ public:
   // Module API
   void clearAllData() override;
   void entry() override;
-  int32_t getNumChildren() const override { return 4; }
+  int32_t getNumChildren() const override { return 6; }
   Module* getChild(int32_t index) const override;
   const char* getChildName(int32_t index) const override;
   const Module* getOwner() const override;
@@ -97,13 +99,20 @@ public:
   HeadSupport m_support;
   HeadEyes m_eyes;
   HeadPoint m_point;
+  HeadDodge m_dodge;
+  HeadAvoid m_avoid;
 
   MyNetwork* m_owner;
 
 private:
-  // priority(pose.controlLowImp, support.control, pose.controlHighImp)
-  // (the remaining priority/average sources - aim/point/dodge/avoid - are ported in later stages)
+  // priority(pose.controlLowImp, support.control, average(point.control, dodge.control,
+  // avoid.control), pose.controlHighImp) (aim.control sits between support and the average in
+  // the reference junction; the Aim behaviour is not ported)
   Junction* m_controlJunction;
+  // average(point.control, dodge.control, avoid.control), feeding the priority junction above
+  Junction* m_averageJunction;
+  LimbControl m_averagedControl;      ///< combine target for m_averageJunction
+  float m_averagedControlImportance = 0.0f;
 };
 
 } // namespace eph

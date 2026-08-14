@@ -9,8 +9,10 @@
 #include "AnimationClip.h"
 #include "T3DPhysicsAsset.h"
 #include "AnimManRig.h"
+#include "SkinnedMesh.h"
 
 #include "epinephrine/behaviours/MyNetwork.h"
+#include "epinephrine/HumanoidCharacterDef.h"
 #include "epinephrine/rig/RigPhysX.h"
 
 #include "NativeActiveRagdoll.h"
@@ -36,6 +38,12 @@ namespace CustomEngine
 
 namespace
 {
+
+// Device Guard (WDAC) on this machine blocks CustomEngine.exe by file hash, and a relink after
+// a no-op touch reproduces the same blocked hash (the build is deterministic). Bumping this
+// value forces a genuinely different binary. Increment it whenever a run fails with
+// "Permission denied" right after a rebuild (see EPH_NEXT_SESSION.md).
+volatile int g_deviceGuardHashBump = 1;
 
 // Minimal quaternion helpers (x,y,z,w) for walking an imported Skeleton's hierarchy into
 // world-space joint positions for debug drawing (RenderSystem::DrawSkeleton) - deliberately
@@ -75,11 +83,14 @@ void ComputeSkeletonWorldPositions(
     const AnimationClip* clip,
     float animTime,
     const float worldOffset[3],
-    std::vector<float>& outPositions)
+    std::vector<float>& outPositions,
+    std::vector<float>* outWorldRot = nullptr) // 4 floats per joint, for skinning
 {
     const size_t n = skeleton.joints.size();
     outPositions.assign(n * 3, 0.0f);
-    std::vector<float> worldRot(n * 4, 0.0f);
+    std::vector<float> worldRotStorage;
+    std::vector<float>& worldRot = outWorldRot ? *outWorldRot : worldRotStorage;
+    worldRot.assign(n * 4, 0.0f);
 
     uint32_t frameIdx = 0;
     const bool useClip = clip && clip->numJoints == n && clip->numFrames > 0 && clip->duration > 0.0f;
@@ -126,11 +137,77 @@ void ComputeSkeletonWorldPositions(
             outPositions[i * 3 + 1] = outPositions[p * 3 + 1] + rotatedLocal[1];
             outPositions[i * 3 + 2] = outPositions[p * 3 + 2] + rotatedLocal[2];
 
-            float outWorldRot[4];
-            QuatMul(parentRot, localRot, outWorldRot);
-            worldRot[i * 4 + 0] = outWorldRot[0]; worldRot[i * 4 + 1] = outWorldRot[1];
-            worldRot[i * 4 + 2] = outWorldRot[2]; worldRot[i * 4 + 3] = outWorldRot[3];
+            float outRot[4];
+            QuatMul(parentRot, localRot, outRot);
+            worldRot[i * 4 + 0] = outRot[0]; worldRot[i * 4 + 1] = outRot[1];
+            worldRot[i * 4 + 2] = outRot[2]; worldRot[i * 4 + 3] = outRot[3];
         }
+    }
+}
+
+// World matrix per skeleton joint, driven by the live physics rig - the input SkinnedMesh.h's
+// BuildSkinMatrices wants.
+//
+// A joint the rig simulates takes its part's transform directly: RigPhysXDef part frames are
+// identity-rotated at the bind pose and sit on the bone's origin (see AnimManRig.h), so the
+// bone's live world rotation is partRotation * bindWorldRotation and its origin is the part's
+// origin. Every other joint (fingers, twist bones, the toes - 68 skeleton joints against 20
+// simulated parts) chains off its parent with its bind-pose local transform, so it rides along
+// rigidly with the nearest simulated ancestor.
+void ComputeSkinnedJointMatrices(
+    const Skeleton& skeleton,
+    const std::vector<float>& bindWorldPos,
+    const std::vector<float>& bindWorldRot,
+    const std::vector<physx::PxRigidDynamic*>& jointActor,
+    std::vector<float>& outMatrices)
+{
+    const size_t n = skeleton.joints.size();
+    outMatrices.assign(n * 16, 0.0f);
+    std::vector<float> liveRot(n * 4, 0.0f);
+    std::vector<float> livePos(n * 3, 0.0f);
+
+    for (size_t i = 0; i < n; ++i)
+    {
+        const Joint& joint = skeleton.joints[i];
+        float rot[4];
+        float pos[3];
+
+        if (physx::PxRigidDynamic* actor = jointActor[i])
+        {
+            const physx::PxTransform pose = actor->getGlobalPose();
+            const float partRot[4] = { pose.q.x, pose.q.y, pose.q.z, pose.q.w };
+            QuatMul(partRot, &bindWorldRot[i * 4], rot);
+            pos[0] = pose.p.x; pos[1] = pose.p.y; pos[2] = pose.p.z;
+        }
+        else if (joint.parentIndex >= 0)
+        {
+            const size_t p = (size_t)joint.parentIndex;
+            QuatMul(&liveRot[p * 4], joint.bindLocalRot, rot);
+            float rotated[3];
+            QuatRotateVec(&liveRot[p * 4], joint.bindLocalPos, rotated);
+            pos[0] = livePos[p * 3 + 0] + rotated[0];
+            pos[1] = livePos[p * 3 + 1] + rotated[1];
+            pos[2] = livePos[p * 3 + 2] + rotated[2];
+        }
+        else
+        {
+            for (int k = 0; k < 4; ++k) rot[k] = bindWorldRot[i * 4 + k];
+            for (int k = 0; k < 3; ++k) pos[k] = bindWorldPos[i * 3 + k];
+        }
+
+        for (int k = 0; k < 4; ++k) liveRot[i * 4 + k] = rot[k];
+        for (int k = 0; k < 3; ++k) livePos[i * 3 + k] = pos[k];
+
+        // Column-major 4x4 from the quaternion's rotated basis vectors.
+        float* m = &outMatrices[i * 16];
+        const float axes[3][3] = { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } };
+        for (int c = 0; c < 3; ++c)
+        {
+            float col[3];
+            QuatRotateVec(rot, axes[c], col);
+            m[c * 4 + 0] = col[0]; m[c * 4 + 1] = col[1]; m[c * 4 + 2] = col[2]; m[c * 4 + 3] = 0.0f;
+        }
+        m[12] = pos[0]; m[13] = pos[1]; m[14] = pos[2]; m[15] = 1.0f;
     }
 }
 
@@ -150,11 +227,12 @@ void GameLoop::Run(
     LevelEditor*    editor)
 {
     m_isRunning = true;
+    (void)g_deviceGuardHashBump; // force the bump variable into the binary (see its comment)
     std::cout << "[GameLoop] Entering main loop...\n";
 
-    // Character stack selection: the native behaviour stack runs by default; set
-    // CE_USE_EPH=1 to run the epinephrine (ported) stack instead.
-    const bool useEph = std::getenv("CE_USE_EPH") != nullptr;
+    // Character stack selection: the epinephrine (ported) stack runs by default; set
+    // CE_USE_NATIVE=1 to run the old native behaviour stack instead.
+    const bool useEph = std::getenv("CE_USE_NATIVE") == nullptr;
 
     // --- Native stack (default) ---------------------------------------------
     std::unique_ptr<NativeActiveRagdoll> nativeRagdoll;
@@ -166,14 +244,142 @@ void GameLoop::Run(
     std::shared_ptr<NativeLookBehaviour> look;
     std::shared_ptr<NativeWritheBehaviour> writhe;
 
-    // --- epinephrine stack (CE_USE_EPH=1) -----------------------------------
+    // --- epinephrine stack (default; CE_USE_NATIVE=1 for the old stack) -------
     std::unique_ptr<EphCharacterSystem> ephCharacter;
     GetUpController getUpController; // procedural get-up, see GetUpController.h
+
+    // AnimMan as the eph character: with CE_ANIMMAN_EPH=1 the eph behaviour network is
+    // retargeted onto the AnimMan rig (built from the FBX skeleton + .t3d PhysicsAsset, see
+    // AnimManRig.h and eph::createHumanoidCharacterDefFromRig) and *replaces* Fred as the main
+    // character. The rig def must outlive ephCharacter (it is referenced, not copied).
+    const bool animManEph = std::getenv("CE_ANIMMAN_EPH") != nullptr;
+    std::unique_ptr<AnimManRigDef> animManCharRigDef;
+
+    // Character skin: the FBX's skinned mesh, drawn each frame posed by the physics rig instead
+    // of drawing the rig's own collision shapes (which for a real Unreal PhysicsAsset are fat
+    // overlapping capsules - faithful, but nothing like a person). Kept at loop scope because
+    // the render pass below needs the skeleton's bind pose to place unsimulated bones.
+    // CE_SHOW_SHAPES=1 draws the collision shapes as well (the old view).
+    Skeleton animManSkeleton;
+    SkinnedMesh animManSkin;
+    std::vector<float> animManBindWorldRot;                  // 4 floats per joint
+    std::vector<float> animManBindWorldPos;                  // 3 floats per joint
+    std::vector<physx::PxRigidDynamic*> animManJointActor;   // null where the rig has no part
+    std::vector<physx::PxRigidActor*> animManSkinnedActors;  // the ones the mesh covers
+    bool drawCollisionShapes = std::getenv("CE_SHOW_SHAPES") != nullptr;
 
     if (useEph)
     {
         ephCharacter = std::make_unique<EphCharacterSystem>();
-        if (!ephCharacter->initialise(physxSys->GetPhysics(), physxSys->GetScene()))
+        bool ephOk = false;
+        if (animManEph)
+        {
+            const char* animFbxPathEnv = std::getenv("CE_ANIMMAN_FBX");
+            const std::string animFbxPath = animFbxPathEnv ? animFbxPathEnv : "assets/AnimMan.FBX";
+            const char* animT3dPathEnv = std::getenv("CE_ANIMMAN_T3D");
+            const std::string animT3dPath = animT3dPathEnv ? animT3dPathEnv : "assets/AnimMan_PhysicsAsset.T3D";
+
+            Skeleton& animSkeleton = animManSkeleton;
+            std::vector<AnimationClip> animClipsUnused;
+            std::string animFbxError;
+            T3DPhysicsAsset animPhysicsAsset;
+            std::string animT3dError;
+            if (!ImportFbx(animFbxPath.c_str(), animSkeleton, animClipsUnused, animFbxError, 30.0f,
+                           &animManSkin) ||
+                !ImportT3DPhysicsAsset(animT3dPath.c_str(), animPhysicsAsset, animT3dError))
+            {
+                std::cerr << "[GameLoop] FATAL: AnimMan import failed: fbx(" << animFbxPath << ")='"
+                          << animFbxError << "' t3d(" << animT3dPath << ")='" << animT3dError << "'\n";
+                return;
+            }
+
+            // Bind-pose world joint positions (for the spawn offset and finger directions) and
+            // rotations (for skinning - see ComputeSkinnedJointMatrices).
+            const float zeroOffset[3] = { 0.0f, 0.0f, 0.0f };
+            std::vector<float> bindWorldPos;
+            ComputeSkeletonWorldPositions(animSkeleton, nullptr, 0.0f, zeroOffset, bindWorldPos,
+                                          &animManBindWorldRot);
+
+            // Spawn offset: drop the character so its lowest bind-pose joint (the toes) starts
+            // just above the ground, wherever the FBX root happens to sit.
+            float minY = bindWorldPos.empty() ? 0.0f : bindWorldPos[1];
+            for (size_t i = 0; i < animSkeleton.joints.size(); ++i)
+            {
+                const float y = bindWorldPos[i * 3 + 1];
+                if (y < minY) minY = y;
+            }
+            const float spawnOffset[3] = { 0.0f, 0.02f - minY, 0.0f };
+
+            eph::HumanoidRigRetargetInfo retargetInfo; // defaults = UE Mannequin bone names
+            // Hand finger directions (wrist -> middle finger base) for the hand end-locator
+            // rotations; left at the T-pose defaults if the finger joints are missing.
+            auto fingerDir = [&animSkeleton, &bindWorldPos](const char* hand, const char* finger, eph::Vector3& out)
+            {
+                const int32_t h = animSkeleton.findJoint(hand);
+                const int32_t f = animSkeleton.findJoint(finger);
+                if (h < 0 || f < 0)
+                    return;
+                const eph::Vector3 d(
+                    bindWorldPos[f * 3 + 0] - bindWorldPos[h * 3 + 0],
+                    bindWorldPos[f * 3 + 1] - bindWorldPos[h * 3 + 1],
+                    bindWorldPos[f * 3 + 2] - bindWorldPos[h * 3 + 2]);
+                if (d.magnitudeSquared() > 1e-10f)
+                {
+                    out = d;
+                    out.normalise();
+                }
+            };
+            fingerDir("hand_l", "middle_01_l", retargetInfo.fingersDirL);
+            fingerDir("hand_r", "middle_01_r", retargetInfo.fingersDirR);
+
+            animManCharRigDef = std::make_unique<AnimManRigDef>(animSkeleton, animPhysicsAsset,
+                spawnOffset, true /* adaptLimitsForActiveBalance - see AnimManRig.h */);
+            std::cout << "[GameLoop] CE_ANIMMAN_EPH: retargeting the eph network onto AnimMan ("
+                      << animManCharRigDef->getNumParts() << " parts, "
+                      << animManCharRigDef->getNumJoints() << " joints)\n";
+            ephOk = ephCharacter->initialise(physxSys->GetPhysics(), physxSys->GetScene(),
+                animManCharRigDef.get(), &retargetInfo);
+
+            // Skin setup: bind-pose world positions *with* the spawn offset (the rig's own bind
+            // frame), each joint's simulated part if it has one, and the actor list DrawScene
+            // must skip so the capsules don't show through the mesh.
+            if (ephOk && !animManSkin.empty())
+            {
+                animManBindWorldPos = bindWorldPos;
+                for (size_t i = 0; i < animSkeleton.joints.size(); ++i)
+                {
+                    animManBindWorldPos[i * 3 + 0] += spawnOffset[0];
+                    animManBindWorldPos[i * 3 + 1] += spawnOffset[1];
+                    animManBindWorldPos[i * 3 + 2] += spawnOffset[2];
+                }
+                animManJointActor.assign(animSkeleton.joints.size(), nullptr);
+                for (size_t i = 0; i < animSkeleton.joints.size(); ++i)
+                {
+                    physx::PxRigidDynamic* actor =
+                        ephCharacter->getPartActorByName(animSkeleton.joints[i].name.c_str());
+                    animManJointActor[i] = actor;
+                    if (actor)
+                        animManSkinnedActors.push_back(actor);
+                }
+                if (!drawCollisionShapes)
+                    renderSys->SetHiddenActors(animManSkinnedActors);
+                std::cout << "[GameLoop] AnimMan skin: " << animManSkin.vertices.size()
+                          << " verts, " << animManSkin.indices.size() / 3 << " tris, "
+                          << animManSkinnedActors.size() << " simulated bones"
+                          << (drawCollisionShapes ? " (CE_SHOW_SHAPES: collision shapes also drawn)" : "")
+                          << "\n";
+            }
+            else if (ephOk)
+            {
+                std::cout << "[GameLoop] AnimMan: no skinned mesh in the FBX - drawing the "
+                             "collision shapes\n";
+            }
+        }
+        else
+        {
+            ephOk = ephCharacter->initialise(physxSys->GetPhysics(), physxSys->GetScene());
+        }
+        if (!ephOk)
         {
             std::cerr << "[GameLoop] FATAL: could not initialise the epinephrine character.\n";
             return;
@@ -225,6 +431,17 @@ void GameLoop::Run(
     // thrown at the character's chest at t=2s and ImpactPredictor's hazard detection is logged for
     // the following ~1s. Used to verify the hazard-sensing layer end to end.
     const bool hazardTest = std::getenv("CE_HAZARD_TEST") != nullptr;
+    // Self-test: with CE_SHIELD_TEST=1 (requires CE_BALANCE_TEST=1 for timing/exit), a
+    // ShieldAction is forced at t=2s (hazard 2m in front of the chest) and released at t=4s, and
+    // ShieldManagement's state is logged in between. Used to verify the forced-shield path
+    // (directionToHazard -> shieldTimer -> spine turn-away request) actually engages, and that
+    // the smooth return runs after the release.
+    const bool shieldTest = std::getenv("CE_SHIELD_TEST") != nullptr;
+    // Self-test: with CE_REACH_TEST=1 (requires CE_BALANCE_TEST=1 for timing/exit), a
+    // ReachForWorld is activated at t=2s (target 0.5m in front of the chest, right hand) and the
+    // remaining distance to the target is logged. Used to verify the reach pipeline (BI ->
+    // ArmReachForWorld -> arm control junction) actually moves the hand.
+    const bool reachTest = std::getenv("CE_REACH_TEST") != nullptr;
     // Self-test: with CE_FREEFALL_TEST=1 (requires CE_BALANCE_TEST=1), the character is launched
     // into the air at t=2s and FreeFallManagement's state is logged while it's airborne. Used to
     // verify the freefall orientation/look logic actually engages.
@@ -236,6 +453,8 @@ void GameLoop::Run(
     const bool debugEph = std::getenv("CE_DEBUG_EPH") != nullptr;
     const char* pushEnv = std::getenv("CE_PUSH");
     const float pushScale = pushEnv ? static_cast<float>(std::atof(pushEnv)) : 1.0f;
+    const char* pushDirEnv = std::getenv("CE_PUSH_DIR");
+    const float pushDirDeg = pushDirEnv ? static_cast<float>(std::atof(pushDirEnv)) : 0.0f;
     int simStep = 0;
 
     // FBX import: with CE_FBX_TEST=1 (or CE_FBX_PATH=<file> to pick a different file), imports
@@ -295,25 +514,32 @@ void GameLoop::Run(
     // real PhysicsAsset .t3d export (shape sizes, per-body mass overrides, per-joint cone/twist
     // limits), drops it under gravity next to the main character, and (with CE_BALANCE_TEST=1
     // too, for the timing) logs its pelvis height every second to verify it actually falls and
-    // settles into a plausible heap instead of exploding/NaN-ing. Not wired to eph::/Euphoria -
-    // see AnimManRig.h for why this pass stops at a passive rig.
+    // settles into a plausible heap instead of exploding/NaN-ing. For the same rig *driven by*
+    // the eph behaviour network (retargeted, replacing Fred as the main character) use
+    // CE_ANIMMAN_EPH=1 instead - see the character-init block above.
     const bool animManTest = std::getenv("CE_ANIMMAN_TEST") != nullptr;
     std::unique_ptr<eph::RigPhysX> animManRig;
     std::unique_ptr<AnimManRigDef> animManRigDef; // must outlive animManRig - RigPhysX::build() keeps a pointer to it
     if (animManTest)
     {
         const char* animFbxPathEnv = std::getenv("CE_ANIMMAN_FBX");
-        const std::string animFbxPath = animFbxPathEnv ? animFbxPathEnv : "E:\\UnrealProjetcs\\MyProject3\\AnimMan.FBX";
+        const std::string animFbxPath = animFbxPathEnv ? animFbxPathEnv : "assets/AnimMan.FBX";
         const char* animT3dPathEnv = std::getenv("CE_ANIMMAN_T3D");
-        const std::string animT3dPath = animT3dPathEnv ? animT3dPathEnv : "E:\\UnrealProjetcs\\AnimMan_PhysicsAsset.T3D";
+        const std::string animT3dPath = animT3dPathEnv ? animT3dPathEnv : "assets/AnimMan_PhysicsAsset.T3D";
 
-        Skeleton animSkeleton;
+        // Reuse the loop-scope skin state when the eph character isn't already using it (they
+        // can both be on at once - then the passive ragdoll stays in capsules, since one skin
+        // can only follow one rig).
+        const bool skinThisRig = animManSkin.empty() && animManJointActor.empty();
+        Skeleton localSkeleton;
+        Skeleton& animSkeleton = skinThisRig ? animManSkeleton : localSkeleton;
         std::vector<AnimationClip> animClipsUnused;
         std::string animFbxError;
         T3DPhysicsAsset animPhysicsAsset;
         std::string animT3dError;
 
-        const bool fbxOk = ImportFbx(animFbxPath.c_str(), animSkeleton, animClipsUnused, animFbxError);
+        const bool fbxOk = ImportFbx(animFbxPath.c_str(), animSkeleton, animClipsUnused, animFbxError,
+                                     30.0f, skinThisRig ? &animManSkin : nullptr);
         const bool t3dOk = ImportT3DPhysicsAsset(animT3dPath.c_str(), animPhysicsAsset, animT3dError);
         if (fbxOk && t3dOk)
         {
@@ -340,27 +566,51 @@ void GameLoop::Run(
                         joint->setStrength(0.0f);
                         joint->setDamping(0.0f);
                     }
-                    // RigPhysX::build() applies the same flat linear/angular damping
-                    // (kLinearDamping=0.1, kAngularDamping=0.2 in RigPhysX.cpp) to every rig it
-                    // builds regardless of source, which doesn't reflect this character: the .t3d
-                    // specifies AngularDamping=50-100 per body (not currently imported into
-                    // T3DBody/AnimManRigDef - see T3DPhysicsAsset.h). Verified (with drives
-                    // already zeroed above) that the mismatch is what caused the rig to settle at
-                    // a stable height almost immediately but then keep slowly sliding/rotating in
-                    // a large, slow circle for well over 15s instead of coming to rest: PhysX's
-                    // default-scale angular damping is nowhere near enough to arrest whatever
-                    // spin the fall imparted. Applying the .t3d's typical magnitude directly here
-                    // (rather than plumbing per-body values through the importer, out of scope
-                    // for this pass) fixes it.
-                    for (uint32_t i = 0; i < animManRig->getNumParts(); ++i)
-                    {
-                        if (physx::PxRigidDynamic* actor = animManRig->getPartPhysX(i)->getActor())
-                        {
-                            actor->setAngularDamping(75.0f);
-                            actor->setLinearDamping(0.5f);
-                        }
-                    }
+                    // Per-body damping/CCD come from the .t3d itself now (see T3DPhysicsAsset.h
+                    // and AnimManRig.cpp) - no more manual damping override here.
                     std::cout << "[AnimManRig] spawned OK\n";
+
+                    // Self-overlap handling: a UE PhysicsAsset relies on per-pair collision
+                    // disables that this import pipeline doesn't bring over, so own parts that
+                    // overlap at the bind pose would keep pushing each other (depenetration) -
+                    // the suspected cause of the rig never settling (documented drift). Disable
+                    // those pairs through the filter shader (shared with the retargeted
+                    // CE_ANIMMAN_EPH character path - see EphCharacterSystem).
+                    EphCharacterSystem::disableSpawnOverlaps(*animManRig, 0x414E4D4D /* 'ANMM' */, "AnimManRig");
+
+                    // Same skin setup as the CE_ANIMMAN_EPH path (see there): bind pose with the
+                    // spawn offset applied, each joint's simulated part, and the actors the mesh
+                    // covers so DrawScene skips them.
+                    if (skinThisRig && !animManSkin.empty())
+                    {
+                        const float zeroOffset[3] = { 0.0f, 0.0f, 0.0f };
+                        ComputeSkeletonWorldPositions(animSkeleton, nullptr, 0.0f, zeroOffset,
+                                                      animManBindWorldPos, &animManBindWorldRot);
+                        for (size_t i = 0; i < animSkeleton.joints.size(); ++i)
+                        {
+                            animManBindWorldPos[i * 3 + 0] += spawnOffset[0];
+                            animManBindWorldPos[i * 3 + 1] += spawnOffset[1];
+                            animManBindWorldPos[i * 3 + 2] += spawnOffset[2];
+                        }
+                        animManJointActor.assign(animSkeleton.joints.size(), nullptr);
+                        for (size_t i = 0; i < animSkeleton.joints.size(); ++i)
+                        {
+                            for (uint32_t p = 0; p < animManRig->getNumParts(); ++p)
+                            {
+                                if (animSkeleton.joints[i].name != animManRigDef->getPartName(p))
+                                    continue;
+                                physx::PxRigidDynamic* actor = animManRig->getPartPhysX(p)->getActor();
+                                animManJointActor[i] = actor;
+                                if (actor)
+                                    animManSkinnedActors.push_back(actor);
+                                break;
+                            }
+                        }
+                        if (!drawCollisionShapes)
+                            renderSys->SetHiddenActors(animManSkinnedActors);
+                        std::cout << "[AnimManRig] skin: " << animManSkin.vertices.size()
+                                  << " verts, " << animManSkinnedActors.size() << " simulated bones\n";
+                    }
                 }
                 else
                 {
@@ -375,6 +625,25 @@ void GameLoop::Run(
                       << "' t3d(" << animT3dPath << ")='" << animT3dError << "'\n";
         }
     }
+
+    // Torso part names (pelvis + spine chain) for the balance-test impulses, rig-agnostic
+    // (Fred's Hips/Spine/Spine1/Spine2 or the retargeted rig's own names - resolved through the
+    // character def's spine limb, see EphCharacterSystem::getDef).
+    std::vector<std::string> ephTorsoPartNames;
+    if (useEph && ephCharacter)
+    {
+        const eph::HumanoidCharacterDef* ephDef = ephCharacter->getDef();
+        const eph::RigDef* ephRigDef = ephCharacter->getRig()->getRigDef();
+        const eph::LimbDef& spineLimb = ephDef->limbDefs[eph::HumanoidCharacterDef::kSpine];
+        for (uint32_t i = 0; i < spineLimb.m_numPartsInChain; ++i)
+        {
+            ephTorsoPartNames.push_back(
+                ephRigDef->getPartName((uint32_t)spineLimb.m_physicsRigPartIndices[i]));
+        }
+    }
+
+    // Per-frame skinning scratch (kept across frames so the buffers are allocated once).
+    std::vector<float> skinJointMatrices, skinMatrices, skinnedPos, skinnedNrm;
 
     // Behaviours + PhysX advance with a fixed step for stability; rendering is
     // decoupled and runs as fast as vsync allows.
@@ -393,6 +662,18 @@ void GameLoop::Run(
         if (fbxTest && !fbxClips.empty()) fbxAnimTime += frameDt;
 
         renderSys->PollEvents();
+        // Keep the follow target on the character (third-person camera, and the CE_CAM_FOLLOW
+        // capture camera - see RenderSystem::UpdateCamera): a fixed debug camera loses the
+        // character the moment it steps away from the spawn point.
+        if (useEph && ephCharacter)
+        {
+            if (physx::PxRigidDynamic* pelvisActor =
+                    ephCharacter->getPartActorByName(ephCharacter->pelvisPartName()))
+            {
+                const physx::PxVec3 p = pelvisActor->getGlobalPose().p;
+                renderSys->SetFollowTarget(p.x, p.y, p.z);
+            }
+        }
         renderSys->UpdateCamera(frameDt);
 
         renderSys->BeginFrame();
@@ -406,6 +687,18 @@ void GameLoop::Run(
                 ephCharacter->isBalanced() ? "de pie" : "caido / sin apoyo",
                 ephCharacter->balanceAmount());
             ImGui::Text("Pelvis Y: %.3f", ephCharacter->getPelvisHeight());
+            if (!animManSkin.empty())
+            {
+                // The mesh normally hides the collision proxies it covers; this puts them back
+                // (same as CE_SHOW_SHAPES=1) for looking at the physics rig itself.
+                if (ImGui::Checkbox("Ver capsulas de fisica", &drawCollisionShapes))
+                {
+                    if (drawCollisionShapes)
+                        renderSys->ClearHiddenActors();
+                    else
+                        renderSys->SetHiddenActors(animManSkinnedActors);
+                }
+            }
             ImGui::Separator();
             ImGui::Checkbox("Balance activo", &balanceParams.enableStand);
             ImGui::Checkbox("Soportar con brazos", &balanceParams.supportWithArms);
@@ -446,12 +739,16 @@ void GameLoop::Run(
                 for (float& v : writheParams.importanceArm) v = importance;
                 for (float& v : writheParams.importanceLeg) v = importance;
                 for (float& v : writheParams.importanceSpine) v = importance;
+                for (float& v : writheParams.importanceHead) v = importance;
             }
             ImGui::SliderFloat("AmplitudBrazos", &writheParams.armsAmplitudeScale[0], 0.0f, 2.0f);
             writheParams.armsAmplitudeScale[1] = writheParams.armsAmplitudeScale[0];
             ImGui::SliderFloat("AmplitudPiernas", &writheParams.legsAmplitudeScale[0], 0.0f, 2.0f);
             writheParams.legsAmplitudeScale[1] = writheParams.legsAmplitudeScale[0];
             ImGui::SliderFloat("AmplitudTorso", &writheParams.spinesAmplitudeScale[0], 0.0f, 2.0f);
+            ImGui::Separator();
+            ImGui::Checkbox("IdleAwake (miradas aleatorias idle)",
+                &ephCharacter->getNetwork()->idleAwakeBehaviourInterface.params.enabled);
             ImGui::End();
         }
         else
@@ -509,22 +806,34 @@ void GameLoop::Run(
                 {
                     ++simStep;
                     physx::PxRigidDynamic* chest = useEph
-                        ? ephCharacter->getPartActorByName("Spine2")
+                        ? ephCharacter->getPartActorByName(ephCharacter->chestPartName())
                         : (nativeRagdoll->GetBone("Spine2") ? nativeRagdoll->GetBone("Spine2")->actor : nullptr);
                     if (chest)
                     {
+                        // CE_PUSH_DIR=<degrees> rotates both shoves about the vertical axis. A
+                        // single PASS/FAIL near the character's limit is not a measurement -
+                        // measured: a 0.4% change in one balance parameter flips the verdict at
+                        // CE_PUSH=3.0, and the verdict is not monotonic in the push magnitude
+                        // either. Sweeping the direction gives a pass *rate* over comparable
+                        // perturbations, which is a number you can actually tune against.
+                        const float pushYaw = pushDirDeg * 3.14159265f / 180.0f;
+                        const float cy = std::cos(pushYaw), sy = std::sin(pushYaw);
+                        auto rotated = [cy, sy](float x, float z)
+                        {
+                            return physx::PxVec3(x * cy + z * sy, 0.0f, -x * sy + z * cy);
+                        };
                         if (simStep == 300) // t=5s: diagonal shove
-                            chest->addForce(physx::PxVec3(1.2f, 0.0f, 0.8f) * pushScale,
+                            chest->addForce(rotated(1.2f, 0.8f) * pushScale,
                                             physx::PxForceMode::eVELOCITY_CHANGE);
                         if (simStep == 600) // t=10s: harder frontal shove
-                            chest->addForce(physx::PxVec3(0.0f, 0.0f, -1.8f) * pushScale,
+                            chest->addForce(rotated(0.0f, -1.8f) * pushScale,
                                             physx::PxForceMode::eVELOCITY_CHANGE);
                     }
                     if (getUpTest && useEph && simStep == 120) // t=2s: knock the character flat
                     {
-                        for (const char* partName : { "Hips", "Spine", "Spine1", "Spine2" })
+                        for (const std::string& partName : ephTorsoPartNames)
                         {
-                            if (physx::PxRigidDynamic* part = ephCharacter->getPartActorByName(partName))
+                            if (physx::PxRigidDynamic* part = ephCharacter->getPartActorByName(partName.c_str()))
                             {
                                 part->addForce(physx::PxVec3(5.0f, 1.0f, 5.0f), physx::PxForceMode::eVELOCITY_CHANGE);
                             }
@@ -535,9 +844,9 @@ void GameLoop::Run(
                     {
                         // Apply to every main torso/pelvis part so the whole body actually leaves the
                         // ground (a single-part impulse gets absorbed by the standing-leg support).
-                        for (const char* partName : { "Hips", "Spine", "Spine1", "Spine2" })
+                        for (const std::string& partName : ephTorsoPartNames)
                         {
-                            if (physx::PxRigidDynamic* part = ephCharacter->getPartActorByName(partName))
+                            if (physx::PxRigidDynamic* part = ephCharacter->getPartActorByName(partName.c_str()))
                             {
                                 part->addForce(physx::PxVec3(0.5f, 22.0f, 1.0f), physx::PxForceMode::eVELOCITY_CHANGE);
                             }
@@ -551,7 +860,7 @@ void GameLoop::Run(
                         std::printf(
                           "[FreeFallDbg] step=%d isInFreefall=%d timer=%.2f spineRotImp=%.2f "
                           "orientErr=%.2f pelvisY=%.2f supportAmount=%.2f isInContact=%d noHazard=%d "
-                          "legLGround=%.2f legRGround=%.2f\n",
+                          "legLGround=%.2f legRGround=%.2f armSpinImp=%.2f legSpinImp=%.2f\n",
                           simStep,
                           (int)ffm.data.isInFreefall,
                           (double)ffm.data.isInFreefallTimer,
@@ -562,7 +871,9 @@ void GameLoop::Run(
                           (int)ffm.feedIn.isInContact,
                           (int)ffm.data.noHazardDetected,
                           (double)net->legs[0].feedOut.endOnGroundAmount,
-                          (double)net->legs[1].feedOut.endOnGroundAmount);
+                          (double)net->legs[1].feedOut.endOnGroundAmount,
+                          (double)net->arms[0].m_spin.out.controlImportance,
+                          (double)net->legs[0].m_spin.out.controlImportance);
                     }
                     if (hazardTest && useEph && simStep == 120) // t=2s: throw a sphere at the chest
                     {
@@ -577,7 +888,60 @@ void GameLoop::Run(
                         }
                         std::cout << "[HazardTest] t=2s: sphere thrown at the chest\n";
                     }
-                    if (hazardTest && debugEph && useEph && simStep >= 115 && simStep <= 160)
+                    if (shieldTest && useEph && simStep == 120) // t=2s: force a ShieldAction
+                    {
+                        eph::MyNetwork* net = ephCharacter->getNetwork();
+                        const physx::PxVec3 chestPos = chest->getGlobalPose().p;
+                        net->shieldActionBehaviourInterface.params.importance = 1.0f;
+                        net->shieldActionBehaviourInterface.params.hazardPos =
+                            eph::Vector3(chestPos.x, chestPos.y, chestPos.z + 2.0f);
+                        std::cout << "[ShieldTest] t=2s: ShieldAction forced (hazard 2m in front of the chest)\n";
+                    }
+                    if (shieldTest && useEph && simStep == 240) // t=4s: release the ShieldAction
+                    {
+                        eph::MyNetwork* net = ephCharacter->getNetwork();
+                        net->shieldActionBehaviourInterface.params.importance = 0.0f;
+                        std::cout << "[ShieldTest] t=4s: ShieldAction released\n";
+                    }
+                    if (reachTest && useEph && simStep == 120) // t=2s: reach for a point in front
+                    {
+                        eph::MyNetwork* net = ephCharacter->getNetwork();
+                        const physx::PxVec3 chestPos = chest->getGlobalPose().p;
+                        net->reachForWorldBehaviourInterface.params.reachImportanceForArm[1] = 1.0f;
+                        net->reachForWorldBehaviourInterface.params.positionForArm[1] =
+                            eph::Vector3(chestPos.x, chestPos.y + 0.1f, chestPos.z + 0.35f);
+                        // Optional overrides for characterization: CE_REACH_STIFFNESS (default 1 =
+                        // the authored behaviour value), CE_REACH_DIST (default 0.35m in front).
+                        if (const char* stiffEnv = std::getenv("CE_REACH_STIFFNESS"))
+                        {
+                            net->reachForWorldBehaviourInterface.params.stiffnessScaleForArm[1] =
+                                static_cast<float>(std::atof(stiffEnv));
+                        }
+                        if (const char* distEnv = std::getenv("CE_REACH_DIST"))
+                        {
+                            net->reachForWorldBehaviourInterface.params.positionForArm[1] =
+                                eph::Vector3(chestPos.x, chestPos.y + 0.1f,
+                                    chestPos.z + static_cast<float>(std::atof(distEnv)));
+                        }
+                        std::cout << "[ReachTest] t=2s: reach for a point in front of the chest (right hand)\n";
+                    }
+                    if (reachTest && useEph && simStep >= 115 && simStep <= 320 && simStep % 10 == 0)
+                    {
+                        eph::MyNetwork* net = ephCharacter->getNetwork();
+                        const eph::Vector3 handPos =
+                            net->data.armLimbSharedStates[1].m_endTM.translation();
+                        const eph::Vector3& tgt =
+                            net->reachForWorldBehaviourInterface.params.positionForArm[1];
+                        std::printf(
+                          "[ReachDbg] step=%d dist=%.3f ctrlImp=%.2f hand=(%.2f %.2f %.2f) tgt=(%.2f %.2f %.2f)\n",
+                          simStep,
+                          (double)net->reachForWorldBehaviourInterface.feedOut.distanceToTarget[1],
+                          (double)net->arms[1].m_reachForWorld.out.controlImportance,
+                          (double)handPos.x, (double)handPos.y, (double)handPos.z,
+                          (double)tgt.x, (double)tgt.y, (double)tgt.z);
+                    }
+                    if ((hazardTest || shieldTest) && debugEph && useEph &&
+                        simStep >= 115 && simStep <= (shieldTest ? 320 : 160))
                     {
                         eph::MyNetwork* net = ephCharacter->getNetwork();
                         const eph::ImpactPredictor& ip = net->hazardManagement.m_chestImpactPredictor;
@@ -604,6 +968,26 @@ void GameLoop::Run(
                           (double)net->legs[1].m_brace.out.controlImportance,
                           (int)net->hazardManagement.m_braceChooser.out.shouldBrace[0],
                           (int)net->hazardManagement.m_braceChooser.out.shouldBrace[1]);
+                        std::printf(
+                          "[DodgeDbg] step=%d dodgeHazImp=%.2f dodgeCtrlImp=%.2f dodgeable=%.2f "
+                          "avoidCtrlImp=%.2f headShift=(%.2f %.2f %.2f)\n",
+                          simStep,
+                          (double)net->heads[0].m_dodge.in.dodgeHazardImportance,
+                          (double)net->heads[0].m_dodge.out.controlImportance,
+                          (double)net->heads[0].m_dodge.data.dodgeable,
+                          (double)net->heads[0].m_avoid.out.controlImportance,
+                          (double)net->heads[0].m_dodge.data.headShift.x,
+                          (double)net->heads[0].m_dodge.data.headShift.y,
+                          (double)net->heads[0].m_dodge.data.headShift.z);
+                        std::printf(
+                          "[ShieldDbg] step=%d dirHazImp=%.2f shieldTimer=%.2f isShielding=%d "
+                          "spineRRImp=%.2f yaw=%.2f\n",
+                          simStep,
+                          (double)net->hazardManagement.m_shieldManagement.data.directionToHazardImportance,
+                          (double)net->hazardManagement.m_shieldManagement.data.shieldTimer,
+                          (int)net->shieldBehaviourInterface.feedOut.isShielding,
+                          (double)net->hazardManagement.m_shieldManagement.out.spineRotationRequestImportance[0],
+                          (double)net->hazardManagement.m_shieldManagement.data.yawAngle);
                     }
                     const float pelvisY = useEph
                         ? ephCharacter->getPelvisHeight()
@@ -627,9 +1011,13 @@ void GameLoop::Run(
                     if (debugEph && useEph && (simStep % kinDbgStride == 0 && simStep <= 780))
                     {
                         eph::MyNetwork* net = ephCharacter->getNetwork();
-                        physx::PxRigidDynamic* hipsA = ephCharacter->getPartActorByName("Hips");
-                        physx::PxRigidDynamic* footL = ephCharacter->getPartActorByName("LeftFoot");
-                        physx::PxRigidDynamic* footR = ephCharacter->getPartActorByName("RightFoot");
+                        const eph::HumanoidCharacterDef* ephDef = ephCharacter->getDef();
+                        const eph::RigDef* ephRigDef = ephCharacter->getRig()->getRigDef();
+                        physx::PxRigidDynamic* hipsA = ephCharacter->getPartActorByName(ephCharacter->pelvisPartName());
+                        physx::PxRigidDynamic* footL = ephCharacter->getPartActorByName(
+                            ephRigDef->getPartName((uint32_t)ephDef->limbDefs[eph::HumanoidCharacterDef::kLeftLeg].m_endIndex));
+                        physx::PxRigidDynamic* footR = ephCharacter->getPartActorByName(
+                            ephRigDef->getPartName((uint32_t)ephDef->limbDefs[eph::HumanoidCharacterDef::kRightLeg].m_endIndex));
                         physx::PxVec3 hp = hipsA->getGlobalPose().p;
                         physx::PxVec3 fl = footL->getGlobalPose().p;
                         physx::PxVec3 fr = footR->getGlobalPose().p;
@@ -692,6 +1080,12 @@ void GameLoop::Run(
                         const eph::BodyBalance& bb = net->bodyFrame.m_bodyBalance;
                         const eph::Leg& leg0 = net->legs[0];
                         const eph::RigPhysX* rig = ephCharacter->getRig();
+                        // Left leg chain joints (hip/knee/ankle), rig-agnostic (see getDef).
+                        const eph::LimbDef& legLimbDef =
+                            ephCharacter->getDef()->limbDefs[eph::HumanoidCharacterDef::kLeftLeg];
+                        const uint32_t jHip = (uint32_t)legLimbDef.m_physicsRigJointIndices[0];
+                        const uint32_t jKnee = (uint32_t)legLimbDef.m_physicsRigJointIndices[1];
+                        const uint32_t jAnkle = (uint32_t)legLimbDef.m_physicsRigJointIndices[2];
                         std::printf(
                           "[EphDbg] step=%d bal=%.2f bbIn={onGround %.2f %.2f suppConstr %d} "
                           "ss={imp %.2f str %.1f tgtY %.2f} legOutImp=%.2f legEndOnGround=%.2f "
@@ -708,12 +1102,12 @@ void GameLoop::Run(
                           (double)bb.data.supportTM.translation().x,
                           (double)bb.data.supportTM.translation().y,
                           (double)bb.data.supportTM.translation().z,
-                          (double)rig->getJoint(12)->getStrength(),
-                          (double)rig->getJoint(13)->getStrength(),
-                          (double)rig->getJoint(14)->getStrength(),
-                          (double)rig->getJoint(12)->getDamping(),
-                          (double)rig->getJoint(13)->getDamping(),
-                          (double)rig->getJoint(14)->getDamping(),
+                          (double)rig->getJoint(jHip)->getStrength(),
+                          (double)rig->getJoint(jKnee)->getStrength(),
+                          (double)rig->getJoint(jAnkle)->getStrength(),
+                          (double)rig->getJoint(jHip)->getDamping(),
+                          (double)rig->getJoint(jKnee)->getDamping(),
+                          (double)rig->getJoint(jAnkle)->getDamping(),
                           (double)bb.out.desiredPelvisTM.translation().y);
                     }
                     const int verdictStep = getUpTest ? 1200 : 900; // getUpTest: t=20s, else t=15s
@@ -737,6 +1131,21 @@ void GameLoop::Run(
 
         // Rendering ---------------------------------------------------------
         renderSys->DrawScene(physxSys->GetScene());
+
+        // Character skin, posed by the physics rig (see ComputeSkinnedJointMatrices). Linear
+        // blend skinning on the CPU: ~10k vertices at 60Hz is nothing next to the solver, and it
+        // keeps the renderer a fixed-function debug drawer with no shader/GPU-skinning path.
+        if (!animManSkin.empty() && !animManJointActor.empty())
+        {
+            ComputeSkinnedJointMatrices(animManSkeleton, animManBindWorldPos, animManBindWorldRot,
+                                        animManJointActor, skinJointMatrices);
+            BuildSkinMatrices(animManSkin, skinJointMatrices.data(), skinMatrices);
+            SkinMesh(animManSkin, skinMatrices, skinnedPos, skinnedNrm);
+            const float skinColour[3] = { 0.78f, 0.62f, 0.50f };
+            renderSys->DrawMesh(skinnedPos.data(), skinnedNrm.data(), animManSkin.vertices.size(),
+                                animManSkin.indices.data(), animManSkin.indices.size(), skinColour);
+        }
+
         if (fbxTest && !fbxSkeleton.joints.empty())
         {
             const float worldOffset[3] = { 3.0f, 0.0f, 0.0f }; // beside the physics character

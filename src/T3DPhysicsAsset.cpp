@@ -1,6 +1,8 @@
 #include "T3DPhysicsAsset.h"
 
+#include <cmath>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <sstream>
 
@@ -61,6 +63,87 @@ bool FindQuotedString(const std::string& text, const std::string& key, size_t fr
   return true;
 }
 
+// Parses a "(X=...,Y=...,Z=...)" block's components.
+void ParseVec3(const std::string& block, float out[3])
+{
+  FindFloat(block, "X=", 0, out[0]);
+  FindFloat(block, "Y=", 0, out[1]);
+  FindFloat(block, "Z=", 0, out[2]);
+}
+
+// Finds "key=(X=...,Y=...,Z=...)" at/after `from` and parses the vector.
+bool FindVec3(const std::string& text, const std::string& key, size_t from, float out[3])
+{
+  size_t end;
+  const std::string block = ExtractParenBlock(text, key, from, end);
+  if (block.empty() && end == std::string::npos)
+    return false;
+  ParseVec3(block, out);
+  return true;
+}
+
+// Volume of the closed triangle mesh in a ConvexElem's "VertexData=((X=..),(X=..),..)" +
+// "IndexData=(i0,i1,i2,...)", by the divergence theorem (sum of signed tetrahedron volumes about
+// the origin). Returns 0 if either list is missing/degenerate. `scale` is the element
+// FTransform's Scale3D (volume scales with |sx*sy*sz|; translation cannot change a volume).
+float ParseConvexVolume(const std::string& block, size_t from, const float scale[3])
+{
+  size_t vertsEnd, idxEnd;
+  const std::string verts = ExtractParenBlock(block, "VertexData=", from, vertsEnd);
+  const std::string idx = ExtractParenBlock(block, "IndexData=", from, idxEnd);
+  if (verts.empty() || idx.empty())
+    return 0.0f;
+
+  std::vector<float> vp;
+  for (size_t pos = 0; pos < verts.size(); )
+  {
+    // Each vertex is a flat "(X=..,Y=..,Z=..)" group - no nesting to balance here.
+    const size_t open = verts.find('(', pos);
+    if (open == std::string::npos)
+      break;
+    const size_t close = verts.find(')', open);
+    if (close == std::string::npos)
+      break;
+    float xyz[3] = { 0.0f, 0.0f, 0.0f };
+    ParseVec3(verts.substr(open + 1, close - open - 1), xyz);
+    vp.push_back(xyz[0]);
+    vp.push_back(xyz[1]);
+    vp.push_back(xyz[2]);
+    pos = close + 1;
+  }
+  if (vp.size() < 12)
+    return 0.0f;
+
+  std::vector<int> tri;
+  for (const char* p = idx.c_str(); *p; )
+  {
+    tri.push_back(std::atoi(p));
+    const char* comma = std::strchr(p, ',');
+    p = comma ? comma + 1 : p + std::strlen(p);
+  }
+  if (tri.size() < 3)
+    return 0.0f;
+
+  const size_t numVerts = vp.size() / 3;
+  double sixVolume = 0.0;
+  for (size_t t = 0; t + 2 < tri.size(); t += 3)
+  {
+    const size_t a = (size_t)tri[t], b = (size_t)tri[t + 1], c = (size_t)tri[t + 2];
+    if (a >= numVerts || b >= numVerts || c >= numVerts)
+      return 0.0f; // malformed index list - don't trust the result
+    const float* va = &vp[a * 3];
+    const float* vb = &vp[b * 3];
+    const float* vc = &vp[c * 3];
+    // va . (vb x vc)
+    sixVolume += (double)va[0] * ((double)vb[1] * vc[2] - (double)vb[2] * vc[1])
+               + (double)va[1] * ((double)vb[2] * vc[0] - (double)vb[0] * vc[2])
+               + (double)va[2] * ((double)vb[0] * vc[1] - (double)vb[1] * vc[0]);
+  }
+  const double scaleFactor =
+    std::fabs((double)scale[0] * (double)scale[1] * (double)scale[2]);
+  return (float)(std::fabs(sixVolume) / 6.0 * scaleFactor);
+}
+
 // All "beginMarker ... End Object" spans (non-nested - true for SkeletalBodySetup and
 // PhysicsConstraintTemplate object bodies in this file format).
 std::vector<std::string> FindBlocks(const std::string& text, const std::string& beginMarker)
@@ -81,7 +164,7 @@ std::vector<std::string> FindBlocks(const std::string& text, const std::string& 
   return blocks;
 }
 
-T3DBodyShape ParseShape(const std::string& block)
+T3DBodyShape ParseShape(const std::string& block, std::vector<T3DBodyShape>& outExtraShapes)
 {
   T3DBodyShape shape;
 
@@ -91,21 +174,75 @@ T3DBodyShape ParseShape(const std::string& block)
 
   if (sphylPos != std::string::npos)
   {
-    // Only the first Sphyl element is used if a body has more than one (e.g. spine_03) -
-    // RigPhysXDef (and this rig builder, see AnimManRig.h) only support one shape per part.
+    // The first Sphyl element is the part's primary shape; any additional ones go to
+    // outExtraShapes (e.g. spine_03's upper-chest capsule - RigPhysXDef::PartDef attaches
+    // them to the same actor, see RigPhysX::build).
     shape.type = T3DBodyShape::kCapsule;
     FindFloat(block, "Radius=", sphylPos, shape.radiusCm);
     float length = 0.0f;
     FindFloat(block, "Length=", sphylPos, length);
     shape.halfLengthCm = length * 0.5f;
+    // Center/Rotation omitted by the exporter mean zero/identity - valid placement data.
+    shape.hasTransform = true;
+    FindVec3(block, "Center=", sphylPos, shape.centerCm);
+    size_t rotEnd;
+    const std::string rot = ExtractParenBlock(block, "Rotation=", sphylPos, rotEnd);
+    if (!rot.empty())
+    {
+      FindFloat(rot, "Pitch=", 0, shape.rotPitchDeg);
+      FindFloat(rot, "Yaw=", 0, shape.rotYawDeg);
+      FindFloat(rot, "Roll=", 0, shape.rotRollDeg);
+    }
+
+    // Additional Sphyl elements of the same body, if any.
+    size_t sphylListEnd;
+    const std::string sphylList = ExtractParenBlock(block, "SphylElems=", sphylPos, sphylListEnd);
+    if (!sphylList.empty())
+    {
+      const size_t firstCenter = sphylList.find("Center=(");
+      size_t elemPos = (firstCenter != std::string::npos)
+        ? sphylList.find("Center=(", firstCenter + 1) : std::string::npos;
+      while (elemPos != std::string::npos)
+      {
+        const size_t nextCenter = sphylList.find("Center=(", elemPos + 1);
+        const std::string win = sphylList.substr(elemPos,
+          (nextCenter != std::string::npos ? nextCenter : sphylList.size()) - elemPos);
+        T3DBodyShape extra;
+        extra.type = T3DBodyShape::kCapsule;
+        extra.hasTransform = true;
+        FindVec3(win, "Center=", 0, extra.centerCm);
+        size_t extraRotEnd;
+        const std::string extraRot = ExtractParenBlock(win, "Rotation=", 0, extraRotEnd);
+        if (!extraRot.empty())
+        {
+          FindFloat(extraRot, "Pitch=", 0, extra.rotPitchDeg);
+          FindFloat(extraRot, "Yaw=", 0, extra.rotYawDeg);
+          FindFloat(extraRot, "Roll=", 0, extra.rotRollDeg);
+        }
+        FindFloat(win, "Radius=", 0, extra.radiusCm);
+        float extraLength = 0.0f;
+        FindFloat(win, "Length=", 0, extraLength);
+        extra.halfLengthCm = extraLength * 0.5f;
+        outExtraShapes.push_back(extra);
+        elemPos = nextCenter;
+      }
+    }
   }
   else if (boxPos != std::string::npos)
   {
     shape.type = T3DBodyShape::kBox;
-    // Skip past Center=(...) and Rotation=(...) (not used - see T3DPhysicsAsset.h) so the
-    // X=/Y=/Z= found next are the box's own dimensions, not components of those sub-blocks.
+    shape.hasTransform = true;
+    FindVec3(block, "Center=", boxPos, shape.centerCm);
+    // Skip past Center=(...) and Rotation=(...) (parsed above) so the X=/Y=/Z= found next are
+    // the box's own dimensions, not components of those sub-blocks.
     size_t afterRotation;
-    ExtractParenBlock(block, "Rotation=", boxPos, afterRotation);
+    const std::string rot = ExtractParenBlock(block, "Rotation=", boxPos, afterRotation);
+    if (!rot.empty())
+    {
+      FindFloat(rot, "Pitch=", 0, shape.rotPitchDeg);
+      FindFloat(rot, "Yaw=", 0, shape.rotYawDeg);
+      FindFloat(rot, "Roll=", 0, shape.rotRollDeg);
+    }
     const size_t searchFrom = (afterRotation != std::string::npos) ? afterRotation : boxPos;
     float x = 0.0f, y = 0.0f, z = 0.0f;
     FindFloat(block, "X=", searchFrom, x);
@@ -126,12 +263,45 @@ T3DBodyShape ParseShape(const std::string& block)
     size_t minEnd, maxEnd;
     const std::string minBlock = ExtractParenBlock(elemBox, "Min=", 0, minEnd);
     const std::string maxBlock = ExtractParenBlock(elemBox, "Max=", 0, maxEnd);
-    float minX = 0, minY = 0, minZ = 0, maxX = 0, maxY = 0, maxZ = 0;
-    FindFloat(minBlock, "X=", 0, minX); FindFloat(minBlock, "Y=", 0, minY); FindFloat(minBlock, "Z=", 0, minZ);
-    FindFloat(maxBlock, "X=", 0, maxX); FindFloat(maxBlock, "Y=", 0, maxY); FindFloat(maxBlock, "Z=", 0, maxZ);
-    shape.halfExtentsCm[0] = (maxX - minX) * 0.5f;
-    shape.halfExtentsCm[1] = (maxY - minY) * 0.5f;
-    shape.halfExtentsCm[2] = (maxZ - minZ) * 0.5f;
+    float minV[3] = { 0, 0, 0 }, maxV[3] = { 0, 0, 0 };
+    ParseVec3(minBlock, minV);
+    ParseVec3(maxBlock, maxV);
+
+    // ElemBox is the AABB of the element's *raw* VertexData, i.e. in the convex element's own
+    // space - the element's FTransform (Scale3D + Translation) still has to be applied to get
+    // bone space. Ignoring it shrank the AnimMan feet by the authored Y scale (1.2249 -> 5.6cm
+    // of missing toe: 24.6cm instead of 30.1cm long) and left the box centred 3.9cm too far
+    // back, which shortens the balance support polygon and the toe-off lever exactly where the
+    // stepping behaviours need them. Rotation is parsed too so a rotated hull is not silently
+    // mis-sized; when it is not identity the AABB is only an approximation either way.
+    size_t xfEnd;
+    const std::string xf = ExtractParenBlock(block, "Transform=", convexPos, xfEnd);
+    float scale[3] = { 1.0f, 1.0f, 1.0f };
+    if (!xf.empty())
+    {
+      float translation[3] = { 0.0f, 0.0f, 0.0f };
+      FindVec3(xf, "Scale3D=", 0, scale);
+      FindVec3(xf, "Translation=", 0, translation);
+      for (int c = 0; c < 3; ++c)
+      {
+        float lo = minV[c] * scale[c] + translation[c];
+        float hi = maxV[c] * scale[c] + translation[c];
+        if (lo > hi) { const float t = lo; lo = hi; hi = t; } // negative scale flips the bounds
+        minV[c] = lo;
+        maxV[c] = hi;
+      }
+    }
+
+    shape.hullVolumeCm3 = ParseConvexVolume(block, convexPos, scale);
+
+    shape.halfExtentsCm[0] = (maxV[0] - minV[0]) * 0.5f;
+    shape.halfExtentsCm[1] = (maxV[1] - minV[1]) * 0.5f;
+    shape.halfExtentsCm[2] = (maxV[2] - minV[2]) * 0.5f;
+    // The AABB center is real placement data (bone-local, UE cm) - use it for the approx box.
+    shape.centerCm[0] = (maxV[0] + minV[0]) * 0.5f;
+    shape.centerCm[1] = (maxV[1] + minV[1]) * 0.5f;
+    shape.centerCm[2] = (maxV[2] + minV[2]) * 0.5f;
+    shape.hasTransform = true;
   }
 
   return shape;
@@ -141,8 +311,21 @@ bool ParseBodyBlock(const std::string& block, T3DBody& outBody)
 {
   if (!FindQuotedString(block, "BoneName=", 0, outBody.boneName))
     return false;
-  outBody.shape = ParseShape(block);
+  outBody.shape = ParseShape(block, outBody.extraShapes);
   FindFloat(block, "MassInKgOverride=", 0, outBody.massKgOverride);
+  // Per-body instance properties (damping, CCD) live in the body's own DefaultInstance block.
+  size_t instEnd;
+  const std::string inst = ExtractParenBlock(block, "DefaultInstance=", 0, instEnd);
+  if (!inst.empty())
+  {
+    float v = 0.0f;
+    if (FindFloat(inst, "LinearDamping=", 0, v))
+      outBody.linearDamping = v;
+    if (FindFloat(inst, "AngularDamping=", 0, v))
+      outBody.angularDamping = v;
+    outBody.useCCD = inst.find("bUseCCD=True") != std::string::npos;
+    outBody.overrideMass = inst.find("bOverrideMass=True") != std::string::npos;
+  }
   return true;
 }
 
@@ -155,6 +338,13 @@ bool ParseConstraintBlock(const std::string& block, T3DConstraint& outC)
     return false;
   outC.childBone = hasBone1 ? bone1 : jointName;
   FindQuotedString(block, "ConstraintBone2=", 0, outC.parentBone);
+  // Joint anchors (omitted by the exporter when zero - the fields already default to 0).
+  FindVec3(block, "Pos1=", 0, outC.pos1Cm);
+  FindVec3(block, "Pos2=", 0, outC.pos2Cm);
+  // Child-side constraint frame (omitted when it matches the bone frame - the fields already
+  // default to the identity basis).
+  FindVec3(block, "PriAxis1=", 0, outC.priAxis1);
+  FindVec3(block, "SecAxis1=", 0, outC.secAxis1);
 
   size_t profileEnd;
   const std::string profile = ExtractParenBlock(block, "ProfileInstance=", 0, profileEnd);

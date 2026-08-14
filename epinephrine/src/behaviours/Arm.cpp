@@ -24,6 +24,8 @@ Arm::Arm(ModuleCon* moduleCon) :
   m_standingSupport(moduleCon),
   m_step(moduleCon),
   m_writhe(moduleCon),
+  m_spin(moduleCon),
+  m_reachForWorld(moduleCon),
   m_owner(0),
   m_controlJunction(0)
 {
@@ -48,19 +50,25 @@ void Arm::create(MyNetwork* owner, int childIndex)
   m_standingSupport.create(this, childIndex);
   m_step.create(this, childIndex);
   m_writhe.create(this, childIndex);
+  m_spin.create(this, childIndex);
+  m_reachForWorld.create(this, childIndex);
 
-  // out.control = priority(pose.controlLowImp, brace.control, standingSupport.control, step.control,
-  // writhe.control, pose.controlHighImp) (standingSupport takes the wtaSittingStepStandingSupport
-  // slot of the original junction, brace takes the wtaBracePlacementSitting slot; the remaining
-  // priority sources are other arm child modules, ported in later stages)
-  m_controlJunction = Junction::create(6, Junction::priority);
+  // out.control = priority(pose.controlLowImp, spin.control, brace.control,
+  // standingSupport.control, step.control, reachForWorld.control, writhe.control,
+  // pose.controlHighImp) (spin takes the wtaSpinSwing slot of the original junction,
+  // standingSupport takes the wtaSittingStepStandingSupport slot, brace takes the
+  // wtaBracePlacementSitting slot; the remaining priority sources are other arm child modules,
+  // ported in later stages)
+  m_controlJunction = Junction::create(8, Junction::priority);
   m_controlJunction->getEdges()[0].reinit((const char*)&m_pose.out.controlLowImp, &m_pose.out.controlLowImpImportance);
-  m_controlJunction->getEdges()[1].reinit((const char*)&m_brace.out.control, &m_brace.out.controlImportance);
-  m_controlJunction->getEdges()[2].reinit(
+  m_controlJunction->getEdges()[1].reinit((const char*)&m_spin.out.control, &m_spin.out.controlImportance);
+  m_controlJunction->getEdges()[2].reinit((const char*)&m_brace.out.control, &m_brace.out.controlImportance);
+  m_controlJunction->getEdges()[3].reinit(
     (const char*)&m_standingSupport.out.control, &m_standingSupport.out.controlImportance);
-  m_controlJunction->getEdges()[3].reinit((const char*)&m_step.out.control, &m_step.out.controlImportance);
-  m_controlJunction->getEdges()[4].reinit((const char*)&m_writhe.out.control, &m_writhe.out.controlImportance);
-  m_controlJunction->getEdges()[5].reinit((const char*)&m_pose.out.controlHighImp, &m_pose.out.controlHighImpImportance);
+  m_controlJunction->getEdges()[4].reinit((const char*)&m_step.out.control, &m_step.out.controlImportance);
+  m_controlJunction->getEdges()[5].reinit((const char*)&m_reachForWorld.out.control, &m_reachForWorld.out.controlImportance);
+  m_controlJunction->getEdges()[6].reinit((const char*)&m_writhe.out.control, &m_writhe.out.controlImportance);
+  m_controlJunction->getEdges()[7].reinit((const char*)&m_pose.out.controlHighImp, &m_pose.out.controlHighImpImportance);
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -74,22 +82,24 @@ void Arm::clearAllData()
 //----------------------------------------------------------------------------------------------------------------------
 Module* Arm::getChild(int32_t index) const
 {
-  EPH_ASSERT(index >= 0 && index < 5);
+  EPH_ASSERT(index >= 0 && index < 7);
   switch (index)
   {
   case 0: return (Module*)&m_pose;
   case 1: return (Module*)&m_brace;
   case 2: return (Module*)&m_standingSupport;
   case 3: return (Module*)&m_step;
-  default: return (Module*)&m_writhe;
+  case 4: return (Module*)&m_writhe;
+  case 5: return (Module*)&m_spin;
+  default: return (Module*)&m_reachForWorld;
   }
 }
 
 //----------------------------------------------------------------------------------------------------------------------
 const char* Arm::getChildName(int32_t index) const
 {
-  static const char* names[5] = { "pose", "brace", "standingSupport", "step", "writhe" };
-  EPH_ASSERT(index >= 0 && index < 5);
+  static const char* names[7] = { "pose", "brace", "standingSupport", "step", "writhe", "spin", "reachForWorld" };
+  EPH_ASSERT(index >= 0 && index < 7);
   return names[index];
 }
 
@@ -262,6 +272,8 @@ void Arm::update(float timeStep, DebugInterface* pDebugDrawInst)
   m_standingSupport.update(timeStep, pDebugDrawInst);
   m_step.update(timeStep, pDebugDrawInst);
   m_writhe.update(timeStep, pDebugDrawInst);
+  m_spin.update(timeStep, pDebugDrawInst);
+  m_reachForWorld.update(timeStep, pDebugDrawInst);
   out.controlImportance = m_controlJunction->combinePriority(&out.control);
 
   if (pDebugDrawInst)
@@ -314,9 +326,10 @@ void Arm::feedback(float timeStep, DebugInterface* pDebugDrawInst)
   feedOut.supportedByConstraint = m_standingSupport.feedOut.supportedByConstraint;
   m_step.feedback(timeStep, pDebugDrawInst);
   m_brace.feedback(timeStep, pDebugDrawInst);
-  // NOTE: m_brace.feedOut.rootRotationRequest ("help me brace, twist the torso") is not yet
-  // consumed anywhere - wiring it into the spine's rotation-request combiner is a follow-up
-  // (same gap as HeadPoint's rootRotationRequest).
+  m_spin.feedback(timeStep, pDebugDrawInst);
+  m_reachForWorld.feedback(timeStep, pDebugDrawInst);
+  // NOTE: m_brace.feedOut.rootRotationRequest ("help me brace, twist the torso") is consumed by
+  // the upperBody feedIn.rotationRequest junction (MyNetwork::combineFeedbackInputs).
 }
 
 //----------------------------------------------------------------------------------------------------------------------

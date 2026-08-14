@@ -36,7 +36,8 @@ public:
 } // anonymous namespace
 
 //----------------------------------------------------------------------------------------------------------------------
-bool EphCharacterSystem::initialise(physx::PxPhysics* physics, physx::PxScene* scene)
+bool EphCharacterSystem::initialise(physx::PxPhysics* physics, physx::PxScene* scene,
+  const eph::RigPhysXDef* rigDefOverride, const eph::HumanoidRigRetargetInfo* retargetInfo)
 {
   if (!physics || !scene)
   {
@@ -47,11 +48,29 @@ bool EphCharacterSystem::initialise(physx::PxPhysics* physics, physx::PxScene* s
   m_scene = scene;
 
   m_emptyBehaviourDefs = new EmptyBehaviourDefs();
-  m_def = eph::createHumanoidCharacterDef((eph::BehaviourDefsBase*)m_emptyBehaviourDefs);
+  if (rigDefOverride)
+  {
+    if (!retargetInfo)
+    {
+      std::cerr << "[EphCharacterSystem] FATAL: rigDefOverride requires retargetInfo!\n";
+      return false;
+    }
+    m_def = eph::createHumanoidCharacterDefFromRig(
+      rigDefOverride, *retargetInfo, (eph::BehaviourDefsBase*)m_emptyBehaviourDefs);
+    if (!m_def)
+    {
+      std::cerr << "[EphCharacterSystem] FATAL: createHumanoidCharacterDefFromRig failed!\n";
+      return false;
+    }
+  }
+  else
+  {
+    m_def = eph::createHumanoidCharacterDef((eph::BehaviourDefsBase*)m_emptyBehaviourDefs);
+  }
 
-  // Build the physics rig (19 parts + D6 joints from the def table).
+  // Build the physics rig (parts + D6 joints from the def table).
   m_rig = new eph::RigPhysX();
-  if (!m_rig->build(physics, scene, m_def->rigDef))
+  if (!m_rig->build(physics, scene, *m_def->getRigDef()))
   {
     std::cerr << "[EphCharacterSystem] FATAL: RigPhysX::build failed!\n";
     return false;
@@ -59,6 +78,16 @@ bool EphCharacterSystem::initialise(physx::PxPhysics* physics, physx::PxScene* s
 
   // Route solver contacts into the rig parts' user data (needed by the limb shared state).
   eph::ContactFeedback::registerRig(m_rig);
+
+  // A data-driven rig (e.g. AnimMan from a .t3d PhysicsAsset) has no authored per-pair
+  // collision disables, so parts that overlap at the bind pose would keep pushing each other
+  // (depenetration) and the character would never settle - disable those pairs (same handling
+  // as GameLoop's passive AnimMan ragdoll, but with a distinct filter group so the two rigs can
+  // coexist in one scene without cross-rig mask suppression).
+  if (rigDefOverride)
+  {
+    disableSpawnOverlaps(*m_rig, 0x414E4D45 /* 'ANME' */, "EphCharacterSystem");
+  }
 
   if (::getenv("CE_DEBUG_EPH"))
   {
@@ -118,8 +147,14 @@ bool EphCharacterSystem::initialise(physx::PxPhysics* physics, physx::PxScene* s
     params.maxAngularAccelerationAssistance = 20.0f;
     params.maxLinearAccelerationAssistance = 5.0f;
     params.useCounterForceOnFeet = false;
-    // The effective-gravity deceleration term is far too hot for this rig (it yanks the desired
-    // pelvis by half a metre at walking sway speeds); disabled for now.
+    // The effective-gravity deceleration term is far too hot for this network (it yanks the
+    // desired pelvis by half a metre at walking sway speeds), so it stays at the authored 0.
+    // It was briefly raised to 0.7 for the retargeted AnimMan rig, to brake a COM that would
+    // otherwise never stop after a push; that turned out to be compensation for three rig bugs
+    // (arms 2.4x too light, feet 2.4x too heavy and 5.6cm too short, knees free to hyperextend -
+    // see AnimManRig.h / T3DPhysicsAsset.cpp). With those fixed the term is not just unnecessary
+    // but harmful: the CE_PUSH sweep passes 0/1.0/2.0/2.5/3.0 at 0.0 and degrades monotonically
+    // as it is raised (0.7 loses 2.5, 0.9 loses 2.0).
     params.decelerationAmount = 0.0f;
     eph::g_supportForceMultipler = 1.0f;
 
@@ -131,6 +166,32 @@ bool EphCharacterSystem::initialise(physx::PxPhysics* physics, physx::PxScene* s
     if (const char* stepAbortVelEnv = std::getenv("CE_STEP_ABORT_VEL"))
     {
       params.steppingRootDownSpeedToAbort = static_cast<float>(std::atof(stepAbortVelEnv));
+    }
+
+    // AnimMan (rigDefOverride) tuning hooks, for finding per-rig step/balance values before
+    // baking them (see AnimManRig.h's driveSpringRadius note). All default to the authored
+    // Balance.behaviour values above when unset.
+    if (rigDefOverride)
+    {
+      if (const char* e = std::getenv("CE_AM_STEP_PRED_B"))
+        params.stepPredictionTimeBackward = static_cast<float>(std::atof(e));
+      if (const char* e = std::getenv("CE_AM_STEP_STR"))
+        params.strengthScale = static_cast<float>(std::atof(e));
+      if (const char* e = std::getenv("CE_AM_STEP_UP"))
+        params.stepUpDistance = static_cast<float>(std::atof(e));
+      if (const char* e = std::getenv("CE_AM_POS_ASSIST"))
+        params.positionAssistanceAmount = static_cast<float>(std::atof(e));
+      if (const char* e = std::getenv("CE_AM_VEL_ASSIST"))
+        params.velocityAssistanceAmount = static_cast<float>(std::atof(e));
+      if (const char* e = std::getenv("CE_AM_FOOT_BAL"))
+        params.footBalanceAmount = static_cast<float>(std::atof(e));
+      if (const char* e = std::getenv("CE_AM_DECEL"))
+        params.decelerationAmount = static_cast<float>(std::atof(e));
+      // footLength inflates the support polygon (BodyBalance adds half of it forwards and a
+      // quarter sideways) and is the fade distance for balanceAmount, so it directly sets how
+      // far the COM may stray before the network decides it has to step.
+      if (const char* e = std::getenv("CE_AM_FOOT_LEN"))
+        params.footLength = static_cast<float>(std::atof(e));
     }
   }
 
@@ -162,6 +223,8 @@ bool EphCharacterSystem::initialise(physx::PxPhysics* physics, physx::PxScene* s
       writheParams.importanceLeg[i] = 0.0f;
     for (uint32_t i = 0; i < eph::NetworkConstants::networkMaxNumSpines; ++i)
       writheParams.importanceSpine[i] = 0.0f;
+    for (uint32_t i = 0; i < eph::NetworkConstants::networkMaxNumHeads; ++i)
+      writheParams.importanceHead[i] = 0.0f;
 
     // Isolation experiment: CE_FORCE_WRITHE=1 turns writhe on from the start (bypassing the UI
     // checkbox), for headless verification.
@@ -173,11 +236,26 @@ bool EphCharacterSystem::initialise(physx::PxPhysics* physics, physx::PxScene* s
         writheParams.importanceLeg[i] = 1.0f;
       for (uint32_t i = 0; i < eph::NetworkConstants::networkMaxNumSpines; ++i)
         writheParams.importanceSpine[i] = 1.0f;
+      for (uint32_t i = 0; i < eph::NetworkConstants::networkMaxNumHeads; ++i)
+        writheParams.importanceHead[i] = 1.0f;
     }
   }
 
   // Enable every module in the network (runs their entry()).
   m_network->enableModuleAndChildren(0);
+
+  // IdleAwake (idle stance drift + random glances) is opt-in, keeping the verified balance
+  // baseline untouched: CE_IDLE_AWAKE=1 enables it from the start (same as the ImGui checkbox).
+  if (::getenv("CE_IDLE_AWAKE"))
+    m_network->idleAwakeBehaviourInterface.params.enabled = true;
+
+  // Test hook: CE_FREEFALL_SPIN=1 turns the freefall windmill/pedal requests up
+  // (armsAmount/legsAmount default to 0, as authored in the reference FreeFall behaviour).
+  if (::getenv("CE_FREEFALL_SPIN"))
+  {
+    m_network->hazardManagement.m_freeFallManagement.params.armsAmount = 1.0f;
+    m_network->hazardManagement.m_freeFallManagement.params.legsAmount = 1.0f;
+  }
 
   // The character framework initialises every limb as "externally supported" (in the reference
   // runtime the character starts under animation control until the animate system hands over).
@@ -237,6 +315,97 @@ void EphCharacterSystem::shutdown()
   }
   delete (EmptyBehaviourDefs*)m_emptyBehaviourDefs;
   m_emptyBehaviourDefs = 0;
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+namespace
+{
+// Maps an actor PxShape back to its PartDef entry (index 0 = primary shape, k>0 =
+// extraShapes[k-1], matching RigPhysX::build's attach order) and returns its
+// collideWithRigParts flag.
+bool shapeCollidesWithRigParts(const eph::RigDef* rigDef, uint32_t partIndex,
+  const physx::PxShape* shape, const std::vector<physx::PxShape*>& shapesOfPart)
+{
+  const eph::RigPhysXDef* def = static_cast<const eph::RigPhysXDef*>(rigDef);
+  const eph::RigPhysXDef::PartDef& pd = def->getPartDef(partIndex);
+  for (size_t k = 0; k < shapesOfPart.size(); ++k)
+  {
+    if (shapesOfPart[k] == shape)
+      return (k == 0) ? pd.shape.collideWithRigParts : pd.extraShapes[k - 1].collideWithRigParts;
+  }
+  return true;
+}
+} // namespace
+
+//----------------------------------------------------------------------------------------------------------------------
+void EphCharacterSystem::disableSpawnOverlaps(eph::RigPhysX& rig, uint32_t filterGroup, const char* logTag)
+{
+  const uint32_t n = rig.getNumParts();
+  if (n > 32)
+  {
+    std::cerr << "[" << logTag << "] disableSpawnOverlaps: rig has " << n
+              << " parts (> 32), bitmask filtering not possible - overlaps left enabled\n";
+    return;
+  }
+  const eph::RigDef* rigDef = rig.getRigDef();
+  uint32_t disableMask[32] = {};
+  // Parts can carry more than one shape (PartDef::extraShapes, e.g. spine_03's second
+  // capsule) - test every shape of every part pair.
+  std::vector<std::vector<physx::PxShape*>> partShapes(n);
+  for (uint32_t i = 0; i < n; ++i)
+  {
+    physx::PxRigidDynamic* a = rig.getPartPhysX(i)->getActor();
+    partShapes[i].resize(a->getNbShapes());
+    a->getShapes(partShapes[i].data(), (physx::PxU32)partShapes[i].size());
+  }
+  for (uint32_t i = 0; i < n; ++i)
+  {
+    physx::PxRigidDynamic* a = rig.getPartPhysX(i)->getActor();
+    for (uint32_t j = i + 1; j < n; ++j)
+    {
+      physx::PxRigidDynamic* b = rig.getPartPhysX(j)->getActor();
+      physx::PxF32 bestDepth = 0.0f;
+      for (const physx::PxShape* sa : partShapes[i])
+      {
+        if (!shapeCollidesWithRigParts(rigDef, i, sa, partShapes[i]))
+          continue; // garnish shape (see PartShape::collideWithRigParts) - no rig pairs from it
+        const physx::PxTransform pa = a->getGlobalPose() * sa->getLocalPose();
+        for (const physx::PxShape* sb : partShapes[j])
+        {
+          if (!shapeCollidesWithRigParts(rigDef, j, sb, partShapes[j]))
+            continue;
+          const physx::PxTransform pb = b->getGlobalPose() * sb->getLocalPose();
+          physx::PxVec3 dir;
+          physx::PxF32 depth = 0.0f;
+          if (physx::PxGeometryQuery::computePenetration(dir, depth,
+                  sa->getGeometry().any(), pa, sb->getGeometry().any(), pb) &&
+              depth > bestDepth)
+          {
+            bestDepth = depth;
+          }
+        }
+      }
+      if (bestDepth > 0.005f)
+      {
+        disableMask[i] |= (1u << j);
+        disableMask[j] |= (1u << i);
+        std::cout << "[" << logTag << "] overlap at spawn: "
+                  << rigDef->getPartName(i) << " <-> " << rigDef->getPartName(j)
+                  << " depth=" << bestDepth << " (collision disabled)\n";
+      }
+    }
+  }
+  for (uint32_t i = 0; i < n; ++i)
+  {
+    for (physx::PxShape* shape : partShapes[i])
+    {
+      // Garnish shapes (PartShape::collideWithRigParts=false) ignore every rig part but still
+      // collide with the environment; the rest get the spawn-overlap mask.
+      const uint32_t mask = shapeCollidesWithRigParts(rigDef, i, shape, partShapes[i])
+        ? disableMask[i] : 0xFFFFFFFFu;
+      shape->setSimulationFilterData(physx::PxFilterData(i, 0, mask, filterGroup));
+    }
+  }
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -318,7 +487,7 @@ void EphCharacterSystem::updateEnvironmentHazards()
     eph::Environment::PatchSet& patchSet = m_network->hazardManagement.data.potentialEnvironmentHazards;
     patchSet.numPatches = 0;
 
-    physx::PxRigidDynamic* chestActor = getPartActorByName("Spine2");
+    physx::PxRigidDynamic* chestActor = getPartActorByName(chestPartName());
     if (!chestActor || !m_scene)
     {
         return;
@@ -491,9 +660,30 @@ physx::PxRigidDynamic* EphCharacterSystem::getPartActorByName(const char* partNa
 //----------------------------------------------------------------------------------------------------------------------
 float EphCharacterSystem::getPelvisHeight() const
 {
-  // The root part (Hips) is the pelvis.
-  physx::PxRigidDynamic* actor = getPartActor(0);
+  // The root part of the root (spine) limb is the pelvis.
+  if (!m_def || !m_rig)
+    return 0.0f;
+  const int32_t pelvisIndex = m_def->limbDefs[eph::HumanoidCharacterDef::kSpine].m_rootIndex;
+  physx::PxRigidDynamic* actor = getPartActor((uint32_t)pelvisIndex);
   return actor ? actor->getGlobalPose().p.y : 0.0f;
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+const char* EphCharacterSystem::pelvisPartName() const
+{
+  if (!m_def || !m_rig)
+    return "";
+  const int32_t pelvisIndex = m_def->limbDefs[eph::HumanoidCharacterDef::kSpine].m_rootIndex;
+  return m_rig->getRigDef()->getPartName((uint32_t)pelvisIndex);
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+const char* EphCharacterSystem::chestPartName() const
+{
+  if (!m_def || !m_rig)
+    return "";
+  const int32_t chestIndex = m_def->limbDefs[eph::HumanoidCharacterDef::kSpine].m_endIndex;
+  return m_rig->getRigDef()->getPartName((uint32_t)chestIndex);
 }
 
 } // namespace CustomEngine

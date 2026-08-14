@@ -26,7 +26,9 @@ namespace eph
 class Character;
 class MyNetwork;
 class RigPhysX;
+class RigPhysXDef;
 struct HumanoidCharacterDef;
+struct HumanoidRigRetargetInfo;
 struct BalanceBehaviourInterfaceParamsPlaceholder;
 }
 
@@ -46,10 +48,25 @@ public:
 
   // Builds the rig, the behaviour network and the character, and registers the rig for
   // contact feedback. The physics SDK objects and scene are borrowed.
-  bool initialise(physx::PxPhysics* physics, physx::PxScene* scene);
+  //
+  // With rigDefOverride = nullptr (default) the character is the built-in 19-part humanoid
+  // (Fred). With a rigDefOverride (+ retargetInfo describing which of its parts play each
+  // humanoid role) the behaviour network is retargeted onto that external rig instead (see
+  // eph::createHumanoidCharacterDefFromRig) - e.g. the AnimMan rig built from an FBX skeleton +
+  // a .t3d PhysicsAsset. The override def must outlive this object (it is referenced, not
+  // copied). Spawn-overlapping part pairs also get their collisions disabled in that case (a
+  // data-driven rig has no authored per-pair collision disables, unlike the hand-authored one).
+  bool initialise(physx::PxPhysics* physics, physx::PxScene* scene,
+    const eph::RigPhysXDef* rigDefOverride = nullptr,
+    const eph::HumanoidRigRetargetInfo* retargetInfo = nullptr);
 
   // Tears the character stack down (deregisters contact feedback first).
   void shutdown();
+
+  // Disables collisions between part pairs of the rig that overlap at the spawn pose (via the
+  // PhysXSystem filter shader: word0 = part index, word2 = disable bitmask, word3 = group id).
+  // Shared by the retargeted-character path above and GameLoop's passive AnimMan ragdoll test.
+  static void disableSpawnOverlaps(eph::RigPhysX& rig, uint32_t filterGroup, const char* logTag);
 
   // Canonical fixed-step phases (PhysX simulate happens between them, in PhysXSystem).
   void prePhysicsStep(float timeDelta);
@@ -74,15 +91,21 @@ public:
   // eph::BalanceBehaviourInterface::Message.
   uint32_t consumeBalanceMessages();
 
-  // Rig part actor access (for impulses / debug): 19 parts in RigPhysXDef order.
+  // Rig part actor access (for impulses / debug): parts in rig def order.
   physx::PxRigidDynamic* getPartActor(uint32_t partIndex) const;
   physx::PxRigidDynamic* getPartActorByName(const char* partName) const;
   // Height of the root part (pelvis) in world space - used by the balance test verdict.
   float getPelvisHeight() const;
 
+  // Role-based part names (rig-agnostic: Fred's "Hips"/"Spine2" or the retargeted rig's
+  // "pelvis"/"spine_03", resolved through the character def's spine limb).
+  const char* pelvisPartName() const;
+  const char* chestPartName() const;
+
   eph::Character* getCharacter() const { return m_character; }
   eph::MyNetwork* getNetwork() const { return m_network; }
   eph::RigPhysX* getRig() const { return m_rig; }
+  const eph::HumanoidCharacterDef* getDef() const { return m_def; }
 
 private:
   // Builds the potential-hazard patch set for ImpactPredictor from nearby dynamic PhysX actors

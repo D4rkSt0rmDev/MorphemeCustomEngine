@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 struct GLFWwindow;
 namespace physx { class PxScene; class PxRigidActor; }
@@ -70,9 +71,20 @@ public:
     // (x,y,z per joint); parentIndices[i] < 0 means joint i is a root.
     void DrawSkeleton(const float* jointWorldPos, const int32_t* parentIndices, size_t numJoints);
 
+    // Draws an indexed triangle mesh in world space (e.g. a character's skinned mesh, already
+    // posed on the CPU - see SkinnedMesh.h). positions/normals are numVertices*3 floats.
+    void DrawMesh(const float* positions, const float* normals, size_t numVertices,
+                  const uint32_t* indices, size_t numIndices, const float rgb[3]);
+
+    // Actors DrawScene should skip, because something else draws them (a character whose
+    // skinned mesh is rendered instead of its collision capsules). Replaces the previous list.
+    void SetHiddenActors(const std::vector<physx::PxRigidActor*>& actors) { m_hiddenActors = actors; }
+    void ClearHiddenActors() { m_hiddenActors.clear(); }
+
 private:
     void ApplyCameraMatrices();
     void DrawGrid();
+    bool IsHidden(const physx::PxRigidActor* actor) const;
 
     GLFWwindow* m_window = nullptr;
     Camera      m_camera;
@@ -83,6 +95,8 @@ private:
     bool        m_looking = false;
     bool        m_showControlActors = false;
     bool        m_isInitialized = false;
+
+    std::vector<physx::PxRigidActor*> m_hiddenActors;
 
     CameraMode  m_camMode = CameraMode::FreeFly;
     float       m_follow[3] = { 0.0f, 1.0f, 0.0f }; // third-person target (feet)

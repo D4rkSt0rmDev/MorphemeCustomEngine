@@ -7,13 +7,16 @@
 //
 // Deviation note: the reference also decides between bracing and a "shield"
 // response (protecting the head/torso in a foetal-like pose for extreme
-// danger - fast spins, heavy impacts, multiple simultaneous hazards) and
-// feeds HeadDodge/Placement/Avoid for hazards that aren't imminent yet. Only
-// the brace-packaging and instability-preparation outputs are ported here;
-// Shield/Dodge/Placement/Avoid are separate, unported behaviours.
+// danger - fast spins, heavy impacts, multiple simultaneous hazards); in this
+// port that decision lives in ShieldManagement (which runs after this module),
+// and this module reads its last-frame decision to suppress brace/dodge/avoid
+// while shielding, like the reference does. The Placement behaviour (arm
+// placement target from the possible-future-hazard track) is not ported.
 
 #include "epinephrine/core/Module.h"
+#include "epinephrine/behaviours/BehaviourTypes.h"
 #include "epinephrine/behaviours/Environment.h"
+#include "epinephrine/behaviours/HeadDodge.h" // for DodgeHazard
 
 namespace eph
 {
@@ -46,21 +49,30 @@ public:
 
   struct UpdateInputs
   {
-    float braceWeight = 1.0f; ///< 0 disables bracing entirely
+    float braceWeight = 1.0f;     ///< 0 disables bracing entirely
+    float headDodgeWeight = 1.0f; ///< 0 disables head dodging (default from Protect.behaviour)
+    float headAvoidWeight = 1.0f; ///< 0 disables head avoiding (default from Protect.behaviour)
   };
 
   struct FeedbackInputs
   {
     Hazard hazard;
     float hazardImportance = 0.0f;
+    /// Nearby accelerating object not (yet) on a collision course (ImpactPredictor feedOut).
+    SpatialTarget possibleFutureHazard;
+    float possibleFutureHazardImportance = 0.0f;
   };
 
   struct Outputs
   {
     BraceHazard braceHazard;
     float braceHazardImportance = 0.0f;
+    DodgeHazard dodgeHazard;      ///< For the HeadDodge modules (environmental path)
+    float dodgeHazardImportance = 0.0f;
     float instabilityPreparation = 0.0f;
     float instabilityPreparationImportance = 0.0f;
+    SpatialTarget avoidTarget;    ///< For the HeadAvoid modules (environmental path)
+    float avoidTargetImportance = 0.0f;
   };
 
   Data data;

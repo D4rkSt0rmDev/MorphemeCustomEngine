@@ -26,9 +26,8 @@ const float kMinSwingLimit = degreesToRadians(3.0f);
 // Padding around the hard limits at which they start to act.
 const float kLimitContactDistance = 0.02f;
 
-// Solver tuning shared by all parts.
-const float kLinearDamping = 0.1f;
-const float kAngularDamping = 0.2f;
+// Solver tuning shared by all parts. Per-part damping lives in RigPhysXDef::PartDef (its
+// defaults match the values that used to be hardcoded here: linear 0.1, angular 0.2).
 const uint32_t kSolverPositionIterations = 16;
 const uint32_t kSolverVelocityIterations = 8;
 const float kMaxDepenetrationVelocity = 3.0f;
@@ -859,11 +858,40 @@ bool RigPhysX::build(physx::PxPhysics* physics, physx::PxScene* scene, const Rig
 
     // partDef.mass is the authored part mass in kg. Note updateMassAndInertia takes a
     // *density*; setMassAndUpdateInertia sets the actual mass and derives a consistent
-    // inertia tensor from the shape geometry.
+    // inertia tensor from the shape geometry. Done BEFORE attaching any extraShapes so the
+    // mass/inertia stay exactly as tuned (garnish shapes don't move the dynamics).
     physx::PxRigidBodyExt::setMassAndUpdateInertia(*actor, partDef.mass);
 
-    actor->setLinearDamping(kLinearDamping);
-    actor->setAngularDamping(kAngularDamping);
+    // Bodies with more than one authored shape element (see PartDef::extraShapes).
+    for (const RigPhysXDef::PartShape& extra : partDef.extraShapes)
+    {
+      physx::PxShape* extraShape = nullptr;
+      switch (extra.type)
+      {
+      case RigPhysXDef::PartShape::kBox:
+        extraShape = physics->createShape(
+          physx::PxBoxGeometry(extra.dimensions.x, extra.dimensions.y, extra.dimensions.z),
+          *material);
+        break;
+      case RigPhysXDef::PartShape::kCapsule:
+        extraShape = physics->createShape(
+          physx::PxCapsuleGeometry(extra.dimensions.x, extra.dimensions.y), *material);
+        break;
+      case RigPhysXDef::PartShape::kSphere:
+        extraShape = physics->createShape(
+          physx::PxSphereGeometry(extra.dimensions.x), *material);
+        break;
+      }
+      EPH_ASSERT(extraShape);
+      extraShape->setLocalPose(toPxTransform(extra.localPose));
+      actor->attachShape(*extraShape);
+      extraShape->release();
+    }
+
+    actor->setLinearDamping(partDef.linearDamping);
+    actor->setAngularDamping(partDef.angularDamping);
+    if (partDef.useCCD)
+      actor->setRigidBodyFlag(physx::PxRigidBodyFlag::eENABLE_CCD, true);
     actor->setSolverIterationCounts(kSolverPositionIterations, kSolverVelocityIterations);
     actor->setMaxDepenetrationVelocity(kMaxDepenetrationVelocity);
 
@@ -938,11 +966,12 @@ bool RigPhysX::build(physx::PxPhysics* physics, physx::PxScene* scene, const Rig
     // makes the swing leg too slow to step. CE_DRV_RADIUS_K / CE_DRV_RADIUS_D override
     // them for tuning.
     {
-      // Defaults tuned with the CE_BALANCE_TEST push sweep (2026-07-19): spring 0.4 / damping 0.2
-      // holds pushes up to CE_PUSH=2.5 (second push 4.5 m/s) and staggers with recovery steps at
-      // 3.0; raising the damping radius alongside the spring makes the swing leg too slow to step.
-      float springRadius = 0.4f;
-      float dampingRadius = 0.2f;
+      // Defaults come from the rig def (the default rig's 0.4/0.2 were tuned with the
+      // CE_BALANCE_TEST push sweep 2026-07-19: holds pushes up to CE_PUSH=2.5 and staggers
+      // with recovery steps at 3.0; raising the damping radius alongside the spring makes the
+      // swing leg too slow to step). CE_DRV_RADIUS_K / CE_DRV_RADIUS_D override them.
+      float springRadius = def.driveSpringRadius;
+      float dampingRadius = def.driveDampingRadius;
       if (const char* env = ::getenv("CE_DRV_RADIUS_K"))
       {
         const float v = (float)atof(env);

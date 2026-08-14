@@ -6,12 +6,8 @@
 // ImpactPredictor module implementation - see Environment.h for the
 // sphere-only patch simplification note).
 //
-// Deviation note: the reference also tracks a secondary "possible future
-// hazard" (nearby, accelerating objects worth keeping an eye on even before
-// they're on a collision course) and supports a separate, PxShape-filtered
-// stream of "user hazards" injected by game code. Neither is ported here -
-// they're refinements on top of the core "is something about to hit me"
-// detection that Brace/FreeFall actually need.
+// Deviation note: the reference also supports a separate, PxShape-filtered
+// stream of "user hazards" injected by game code - not ported here.
 
 #include "epinephrine/core/Module.h"
 #include "epinephrine/behaviours/BehaviourTypes.h"
@@ -86,6 +82,10 @@ public:
     Hazard hazard;
     float hazardImportance = 0.0f; ///< the hazard's urgency, doubling as importance
     bool hazardsNotBraceable = false;
+    /// Nearby, accelerating object worth keeping an eye on even before it is on a collision
+    /// course (used for head avoid).
+    SpatialTarget possibleFutureHazard;
+    float possibleFutureHazardImportance = 0.0f;
   };
 
   Data data;

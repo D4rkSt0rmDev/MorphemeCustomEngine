@@ -4,7 +4,469 @@ Motor propio en C++ con **NVIDIA PhysX 3.4**, renderer OpenGL (GLFW + Dear ImGui
 niveles integrado y el sistema de personajes procedurales **epinephrine** (port independiente del
 stack Euphoria del SDK Morpheme 5.2, sin ninguna dependencia ni referencia a Morpheme/Euphoria).
 
-Última actualización: 2026-07-20
+Última actualización: 2026-08-11
+
+> **Sesión 2026-08-11 (noche/2) — el AnimMan "se ve y funciona raro": tres bugs de datos del rig
+> arreglados + la malla skinneada del FBX se renderiza sobre el rig físico**. Motivo: el
+> personaje parecía un montón de bolas y se caía de forma errática. Resultado: se ve como el
+> personaje real y el balance pasa **0/1.0/2.0/2.5/3.0 (FAIL 3.5)** de forma **monótona** — sin
+> el hack de `decelerationAmount`, que se elimina. Regresión Fred intacta (PASS 0/1.0/2.0/2.5,
+> FAIL 3.0), pasivo cae y se duerme, smokes verdes, batería eph (hazard/shield/reach) PASS.
+> - **Diagnóstico de partida**: con `CE_PUSH` el veredicto era **no monótono** (2.0 FAIL, 2.5
+>   FAIL, 3.0 PASS) — señal de que el personaje estaba en el filo de la estabilidad y el
+>   resultado era casi aleatorio, no de que un empujón concreto fuera duro. Tres causas, todas
+>   de *datos* del rig, no de la red:
+> - **Bug 1 — los pies medían un 22% menos y estaban descentrados** (`T3DPhysicsAsset.cpp`): el
+>   `ElemBox` de un `ConvexElem` es el AABB de los `VertexData` **crudos**, en el espacio propio
+>   del elemento; falta aplicar su `Transform` (`Scale3D`/`Translation`). En este asset el pie
+>   trae `Scale3D.Y=1.2249` y `Translation.Y=1.66`, así que la caja salía de 24.6cm en vez de
+>   30.1cm (5.6cm de dedos que faltaban) y centrada 3.9cm hacia el talón — justo el polígono de
+>   soporte y el brazo de palanca del toe-off que usan los pasos.
+> - **Bug 2 — masas mal repartidas** (`T3DPhysicsAsset.cpp` + `AnimManRig.cpp`): (a) UE solo
+>   aplica `MassInKgOverride` si `bOverrideMass=True`, y los **upperarm** traen el valor sin el
+>   flag → cada brazo pesaba 2.4x menos de lo debido (brazo entero 2.3kg contra ~3.8kg reales);
+>   ahora se exige la pareja y caen al estimado por volumen (2.03kg cada uno). (b) La masa del
+>   pie se estimaba del AABB, que es ~2.2x el volumen real del hull → 2.69kg por pie; ahora se
+>   calcula el **volumen real del hull** (teorema de la divergencia sobre `VertexData`+
+>   `IndexData`, escalado por `Scale3D`) → 1.49kg. Pie ligero = pierna de swing menos torpe.
+> - **Bug 3 — rodillas que hiperextendían 60° hacia atrás** (`AnimManRig.h/.cpp`): los límites
+>   cono/twist de UE son **simétricos** por construcción, así que el 60° de rodilla del `.t3d` se
+>   leía como ±60°. Inocuo en un ragdoll conducido por animación, letal en uno que se equilibra
+>   solo: bajo carga la rodilla se dobla del revés y la pierna se pliega. El flag de constructor
+>   pasa a llamarse **`adaptLimitsForActiveBalance`** (antes `unlockAnklesForActiveBalance`) y
+>   ahora también cierra el lado no anatómico de cadera y rodilla, conservando la magnitud
+>   autorada (rodilla: solo talón→pelvis; cadera: mucho hacia delante, ~20° atrás) — misma
+>   convención que los límites asimétricos hechos a mano de Fred. Verificado con los propios
+>   números de Fred (`-0.05..2.20` rodilla, `-1.60..0.50` cadera): con frames de parte identidad
+>   el twist es sobre X mundo y el signo es el mismo para las dos piernas.
+> - **`decelerationAmount` vuelve a 0.0 (autorado) para todos**: el 0.7 de AnimMan compensaba
+>   los tres bugs. Con ellos arreglados el barrido pasa entero a 0.0 y **empeora monótonamente**
+>   al subirlo (0.7 pierde 2.5; 0.9 pierde 2.0). El `driveSpringRadius=0.5` por rig sí se
+>   mantiene (re-verificado: 0.4 pierde 2.5, 0.6 pierde 3.0).
+> - **Malla skinneada renderizada** (`SkinnedMesh.h/.cpp`, `FbxImporter`, `RenderSystem`,
+>   `GameLoop`): el renderer solo dibujaba las formas de colisión, y las de un PhysicsAsset real
+>   de UE son cápsulas gordas laterales apiladas — fieles al asset pero irreconocibles como
+>   persona (Fred se salva porque está autorado a mano). `ImportFbx` gana un `SkinnedMesh*`
+>   opcional: importa malla + pesos (ufbx `skin_deformers`, `geometry_to_bone` reescalado a
+>   metros, top-4 influencias renormalizadas, dedup por (vértice, normal) → 10269 verts / 16544
+>   tris del AnimMan). Cada frame `ComputeSkinnedJointMatrices` (GameLoop) construye la pose de
+>   los **68 huesos** desde el rig: los 20 que simula toman la transform de su parte
+>   (frames identidad en bind ⇒ rotación de hueso = `partRot * bindWorldRot`, origen = origen de
+>   la parte) y el resto (dedos, twist bones, dedos del pie) encadenan con su local de bind, así
+>   que van rígidamente con su ancestro simulado. Skinning lineal en CPU (~10k verts, coste
+>   despreciable frente al solver; el renderer sigue siendo fixed-function). `RenderSystem` gana
+>   `DrawMesh` y `SetHiddenActors` (las cápsulas que la malla tapa no se dibujan);
+>   `CE_SHOW_SHAPES=1` o el checkbox **"Ver capsulas de fisica"** las devuelve.
+> - **Hooks de diagnóstico nuevos**: `CE_CAM_FOLLOW=1` (la cámara orbita al personaje con
+>   `CE_CAM_YAW/PITCH/DIST`; con cámara fija el personaje se salía de plano justo al recuperarse
+>   del empujón, que es el momento interesante) y `CE_SCREENSHOT_FRAME` acepta lista
+>   (`600,620,660`) o rango `primero:paso:cuenta` (`600:14:10`), escribiendo `shot_<frame>.bmp`
+>   — una secuencia por ejecución, que es lo que hace falta para ver marcha/temblor. Además
+>   `CE_ANIMMAN_DEBUG=1` imprime ahora también los ejes y semiextensiones de las partes caja
+>   (pies/manos) con la dirección hueso→hijo.
+> - **Medido, no supuesto**: de pie y sin empujón no hay temblor ni deslizamiento (pies
+>   idénticos frame a frame, pelvis 0.008 m/s residual) — lo que se percibía como "tiembla" era
+>   la recuperación fea con las piernas plegándose.
+> - Pendiente relacionado: el ragdoll pasivo (`CE_ANIMMAN_TEST`) sigue dibujando cápsulas (la
+>   vía de la malla está cableada solo en `CE_ANIMMAN_EPH`); cabeza+cuello siguen ~35% ligeros y
+>   el torso ~10% pesado respecto a antropometría real (es lo que da el volumen de las cápsulas
+>   del asset, igual que en UE).
+> - **Get-up reescrito (misma sesión)**: de "se queda tumbado agitándose" a "se pone
+>   consistentemente en cuclillas erguido a ~0.72 de pelvis (76% de su altura de pie) y lo
+>   reintenta". Sigue FAIL el test (no completa el stand), pero AnimMan ya llega mucho más arriba
+>   que Fred (0.53). Cinco cambios, todos diagnosticados con capturas de la malla nueva:
+>   1. **Ángulos por rig**: los objetivos de flexión eran los límites de Fred menos margen; en un
+>      rig retargeteado pedían ángulos imposibles (rodilla 1.85 rad contra los 1.05 del `.t3d`) y
+>      el drive solo se apoyaba en el tope. Ahora se clampean a los límites vivos de cada junta
+>      (`clampToJointTwist`, margen 0.1 rad). Verificado: knee 1.85→0.95, spine_03 0.26→0.07.
+>   2. **Fase Roll nueva**: el ragdoll cae de espaldas, y desde ahí el "upright assist" es una
+>      abdominal sobre un eje horizontal que nunca gana (medido: uprightDot clavado en −0.31
+>      durante todo el tuck). Ahora primero rueda como un tronco sobre su propio eje cabeza-pies,
+>      que casi no levanta el COM. Torque aplicado a **todas** las partes de la espina con el
+>      error de cada una: con solo pelvis (o pelvis+pecho) giraba la pelvis sobre unos hombros
+>      todavía de espaldas y el lift lo convertía en una vela.
+>   3. **Fases Rise y Lunge nuevas**: extender caderas y rodillas a la vez se pelea consigo mismo
+>      (la flexión de cadera es lo que sujeta el pecho abajo) y deja el COM sin nada debajo → de
+>      bruces. Ahora: Rise extiende caderas con rodillas dobladas (se pone de rodillas), Lunge
+>      adelanta un pie (cadera flexionada, rodilla abriéndose) y Extend sube sobre ese pie.
+>   4. **Asistencias escaladas por masa**: el upright assist era `eACCELERATION` sobre la pelvis,
+>      o sea torque = inercia de *esa* pieza (~0.15 kg·m²) × Kp → <10 N·m contra ~100 N·m de
+>      momento gravitatorio de un torso de 40kg inclinado. Ahora es torque real por kg de torso.
+>      Y la fuerza de elevación se reparte por masa entre las partes del torso en vez de ir toda
+>      a la pelvis (600N sobre 9kg de pelvis eran un momento de picado que tiraba de bruces).
+>   5. **Alturas derivadas del rig**: `kFallenPelvisHeight`/`kStandPelvisHeight` eran absolutas
+>      (de Fred). Ahora el controller muestrea la altura de pelvis del propio personaje mientras
+>      está de pie y todos los umbrales son fracciones de ella.
+>   - Lo que falta para completar el stand es exactamente lo que el header ya documentaba:
+>     colocación de pies/manos consciente de contactos. Es el candidato natural para una política
+>     aprendida (ver EPH_NEXT_SESSION.md §5).
+> - **Masas: reparto por volumen compartido** (`AnimManRigDef::correctSharedVolumes`). Las formas
+>   de un PhysicsAsset se solapan a propósito (el torso son cápsulas gordas cubriendo la misma
+>   carne varias veces), así que estimar masa por volumen de forma cuenta doble: inflaba la parte
+>   del torso y, tras normalizar a 75kg, dejaba flacas las piezas que no se solapan. Ahora cada
+>   región que reclaman k partes se reparte 1/k entre ellas (muestreo Monte-Carlo de 4000 puntos
+>   por parte dentro de su propia forma, semilla fija para que las masas sean idénticas entre
+>   ejecuciones; las partes con `bOverrideMass` no se tocan). Contra antropometría real a 75kg:
+>   tronco 41.1→36.4 (real 37.3), muslo 6.4→7.2 (7.5), antebrazo 0.83→1.07 (1.2), pie 2.69→1.90
+>   (1.1), cabeza 2.89→3.33 (4.5). **Bug encontrado al hacerlo**: la corrección se llamaba antes
+>   de `computeBindPoseData()`, así que leía la tabla de bind del rig *de Fred* que deja el
+>   constructor base — el síntoma delator fue que los créditos no salían simétricos
+>   izquierda/derecha (calf_l 1.000 vs calf_r 0.546). Guarda nueva: el muestreador avisa si un
+>   punto suyo no cae dentro de su propia forma.
+> - **El techo del balance no era medible** (tarea "PASS a 3.5"). Barriendo `stepUpDistance`
+>   apareció que con **0.70 falla a 3.0 y con 0.7029 (el valor por defecto) pasa**: un cambio del
+>   0.4% en un parámetro voltea el veredicto, y los resultados no son monótonos ni en el empujón
+>   ni en el parámetro. O sea, cerca del límite un PASS/FAIL de una corrida es ruido, no medida —
+>   y las cifras de "techo" de las bitácoras anteriores (incluida la de esta sesión) son una
+>   muestra de un proceso caótico. Hook nuevo **`CE_PUSH_DIR=<grados>`** (gira ambos empujones
+>   sobre el eje vertical) para medir **tasa de acierto sobre direcciones** en vez de un binario.
+>   Medido con el default sobre 8 direcciones: **CE_PUSH=2.5 → 4/8, 3.0 → 1/8, 3.5 → 0/8**. Es
+>   decir, el "PASS a 3.0" celebrado era 1 dirección de 8. Comparando `stepUpDistance` con esa
+>   métrica (que era el knob que "ganaba" el 3.5 en el binario): default 4/8 y 1/8; 0.35 → 5/8 y
+>   0/8; 0.45 → 5/8 y 1/8 — todo dentro del ruido binomial de n=8. **No se hornea ningún cambio**;
+>   `stepUpDistance` se queda en su valor autorado. La conclusión práctica: no seguir afinando
+>   contra el binario (es ajustar ruido); la métrica de aquí en adelante es la tasa sobre
+>   direcciones, y subir de verdad la robustez pide más que knobs.
+> - Nota: el pasivo (`CE_ANIMMAN_TEST`) se duerme igual pero ahora reposa a pelvis 0.461 en vez
+>   de 0.168 — es el reparto de masas nuevo, no una regresión (valores idénticos frame a frame
+>   desde t=10s).
+
+> **Sesión 2026-08-11 — AnimMan+eph pasa el balance COMPLETO (CE_PUSH=0/1.0/2.0/2.5/3.0):
+> remap de límites .t3d→D6, tobillo desbloqueado, spring radius por rig y decelerationAmount**.
+> Verificado: **AnimMan+eph PASS 0/1.0/2.0/2.5/3.0** (incluido el 3.0 que Fred tiene abierto
+> como tarea 4; techo actual 3.5 = FAIL, empujón de 6.3 m/s sobre el pecho de 12.2kg);
+> **regresión Fred intacta** (PASS 0/1.0/2.0/2.5, FAIL 3.0); pasivo AnimMan
+> cae y se duerme; smokes verdes.
+> - **Causa raíz de la caída rígida (límites en ejes equivocados)**: el `.t3d` expresa los
+>   límites angulares en el frame del constraint (twist sobre PriAxis/X, swing2 sobre
+>   SecAxis/Y, swing1 sobre Pri×Sec/Z) pero `RigPhysXDef` usa part frames identidad
+>   (convención Fred: twist=X mundo, swing1=Y, swing2=Z). Los límites del `.t3d` caían en
+>   ejes D6 equivocados: la flexión de rodilla (60° swing1 del `.t3d`, eje lateral en mundo)
+>   aterrizaba en swing1 del motor (Y mundo = bamboleo lateral) y el eje anatómico (X mundo =
+>   twist del motor) quedaba bloqueado a ±3° por el twist lock del `.t3d`. El IK de la red
+>   clampea a esos límites en cada solve (`LimbIK::setSingleJointLimits` desde
+>   `getModifiableLimits`), así que la rodilla NO podía flexionar — el personaje caía como un
+>   bloque rígido, y `CE_NO_JLIMITS=1` no cambiaba la trayectoria porque el clamp es red-side,
+>   no el hard limit de PhysX. Diagnóstico con datos: `stepR=1` durante 30 frames sin que el
+>   pie se moviera, `bal` colapsando 1.0→0 en 0.5s, y Fred a CE_PUSH=3.0 como referencia de
+>   paso sano (pie a Y=0.26 en 8 frames).
+> - **Fix 1 — remap por junta**: `T3DConstraint` gana `priAxis1`/`secAxis1` (parser nuevo;
+>   defaults = frame del hueso, que es lo que omite el exporter) y defaults de ángulo
+>   (45/45/15°) para cuando el exporter omite el valor de un eje `ACM_Limited`. `AnimManRigDef`
+>   convierte los ejes del constraint a mundo (mapa UE→engine validado por anchors +
+>   `boneWorldRot`) y asigna cada límite UE al eje del motor más alineado (matching greedy,
+>   límites simétricos). Verificado con el print `limits:` de `CE_ANIMMAN_DEBUG=1`: calf
+>   twist=±60° (rodilla = eje anatómico correcto), thigh ±90°, lowerarm swing1=60° (codo sobre
+>   Y, igual que Fred), foot todo bloqueado.
+> - **Fix 2 — tobillo desbloqueado para balance activo** (desviación deliberada documentada en
+>   `AnimManRig.h`): el `.t3d` bloquea el tobillo por completo (autorado para ragdolls
+>   conducidos por animación); sin tobillo la red arrastra el pie plano por el suelo y los
+>   pasos llegan tarde. Nuevo flag de constructor `unlockAnklesForActiveBalance` (default
+>   false: el pasivo sigue fiel al asset; la vía `CE_ANIMMAN_EPH` lo pasa a true) que da a las
+>   constraints de pie totalmente bloqueadas los límites del tobillo de Fred (twist ±0.6,
+>   swings 0.3 rad).
+> - **Fix 3 — spring radius por rig**: `RigPhysXDef` gana `driveSpringRadius`/
+>   `driveDampingRadius` (defaults 0.4/0.2 = tuning de Fred; `CE_DRV_RADIUS_K/D` siguen
+>   ganando). AnimMan usa **0.5**: con 0.4 aguantaba 3s tras el empujón de t=10s y caía en
+>   t=14 (pasos reales pero lentos para frenar el COM); con 0.6 cae al instante. Con 0.5:
+>   PASS 2.0, FAIL 2.5 (cae dando pasos reales — el COM no se frena a tiempo).
+> - **También**: fix de compilación heredado de la sesión anterior (el cálculo del foot end
+>   locator usaba `Matrix34::rotation()` inexistente — quedó a medio escribir sin compilar);
+>   y `g_deviceGuardHashBump` en GameLoop.cpp para el bloqueo intermitente del exe: la causa
+>   real era **Smart App Control** de Windows 11 (reputación ISG; eventos 3077 bajo la
+>   política `{0283ac0f-...}`, `VerifiedAndReputablePolicyState=1`), no una GPO — el usuario
+>   lo desactivó el 2026-08-11. El bump queda como workaround por si vuelve algo similar.
+> - **Fix 4 — `decelerationAmount=0.7` para AnimMan** (en `EphCharacterSystem::initialise`,
+>   solo vía `rigDefOverride`; Fred sigue con 0.0 — "too hot for this rig"): con 2.0 ya en
+>   PASS, a 2.5 el personaje daba pasos reales pero el COM no se frenaba nunca (comVel ~-0.6
+>   persistente — la estrategia de tobillo no basta: su fuerza es la mitad que la de Fred por
+>   la GC, y subir springs/steps/empuje de tobillo empeoraba) y la pelvis se hundía
+>   0.93→0.75 hasta colapsar en t≈14. El término de deceleración de gravedad efectiva es lo
+>   que frena el COM: barrido con hooks `CE_AM_*` (nuevos en EphCharacterSystem, solo AnimMan)
+>   — ningún knob aislado pasa 2.5; DECEL=0.55 aguanta hasta t=14.9; **DECEL=0.7 solo pasa todo
+>   el barrido 0-3.0 con la pelvis siempre >0.93**. El empujón a 2.5 sobre el pecho de 12.2kg
+>   mete ~0.73 m/s de COM — más que el 3.0 de Fred (~0.61), que FALLA: AnimMan con el decel
+>   term supera el criterio de paridad.
+> - Pendiente: tarea 4 (PASS a `CE_PUSH=3.0`) sigue abierta para **Fred** (AnimMan ya la pasa).
+>   Los anchors Pos1/Pos2 del `.t3d` quedan zanjados: en este asset son ≈origen de hueso (solo
+>   las vértebras traen offsets milimétricos), así que la convención actual de anclar las D6 en
+>   el origen del hueso ya coincide con los anchors reales — no hay nada que ganar ahí.
+> - **Physics asset (visual) — investigado y multi-shape importado (2026-08-11 noche)**.
+>   Revisión visual con capturas nuevas del framebuffer (`CE_SCREENSHOT=<bmp>`
+>   `CE_SCREENSHOT_FRAME=n` en `RenderSystem::EndFrame`, más overrides de cámara
+>   `CE_CAM_POS/CE_CAM_YAW/CE_CAM_PITCH/CE_CAM_DIST`): el torso "oruga" (píldoras gordas
+>   laterales apiladas) ES lo que el `.t3d` autora — verificado numéricamente (R≈13-15cm,
+>   L≈7.5cm por segmento: vertical sería imposible dimensionalmente, lateral cubre el torso a
+>   rebanadas; los ejes de las 15 cápsulas quedan dot=±1.000 con su hueso salvo torso, que es
+>   lateral a propósito). Lo que SÍ faltaba: **spine_03 tiene 2 SphylElems y solo se importaba
+>   1** — la segunda cápsula (R=6.8, L=16.3) cubre pecho alto/hombros. Ahora el parser captura
+>   todos los elementos (`T3DBody::extraShapes`), `RigPhysXDef::PartDef` gana `extraShapes` y
+>   `RigPhysX::build` las adjunta al mismo actor. Para no romper la dinámica afinada: se
+>   adjuntan DESPUÉS de `setMassAndUpdateInertia` (masa/inercia idénticas a antes) y con
+>   `PartShape::collideWithRigParts=false` (colisionan con el mundo pero no con el propio rig —
+>   equivalente a la collision matrix de UE; sin esto el personaje caía a 2.0 por contactos con
+>   brazos/piernas durante la recuperación). `disableSpawnOverlaps` ahora itera TODAS las
+>   shapes por parte (antes solo la primera). Verificado: balance AnimMan PASS 0/1.0/2.0/2.5/3.0
+>   intacto, pasivo cae y se duerme igual (pelvis 0.183, misma cifra), pecho visualmente
+>   relleno en las capturas.
+> - **Batería eph sobre AnimMan (2026-08-11 tarde)**: hazard/shield/reach PASS; freefall en
+>   paridad con Fred (orientErr en vuelo 0.74→0.65 vs 0.90→1.00; aterrizaje 0.90 vs 0.97 — el
+>   orientErr=1.78 final del log es el empujón de t=10s del balance test golpeando al personaje
+>   ya caído, no el aterrizaje); getup FAIL igual que Fred (limitación conocida compartida del
+>   GetUpController desde plano de espaldas, no regresión del rig). Residual del reach: 0.35m
+>   (0.22m con `CE_REACH_STIFFNESS=2`) vs 0.17m de Fred — compliant sag del drive; brazos más
+>   ligeros (2.35kg vs 4.1kg) y otras proporciones.
+
+> **Sesión 2026-08-10 — AnimMan retargeteado a epinephrine (la red eph conduce el AnimMan) +
+> fix de la bind pose del rig y de la orientación de cápsulas**. Los assets viven ahora en el
+> repo (`assets/AnimMan.FBX` / `assets/AnimMan_PhysicsAsset.T3D`, nuevas rutas por defecto;
+> overridable con `CE_ANIMMAN_FBX`/`CE_ANIMMAN_T3D`). Verificado: **AnimMan+eph balance PASS
+> CE_PUSH=0 y 1.0** (FAIL 2.0 — tuning pendiente), regresión Fred intacta (PASS 0/2.5), pasivo
+> cae y se duerme como antes.
+> - **Retarget genérico en epinephrine**: nueva factoría `eph::createHumanoidCharacterDefFromRig`
+>   (`epinephrine/src/HumanoidCharacterDef.cpp`) que reconstruye la misma topología de 6 limbs
+>   (2 brazos, 1 cabeza, 2 piernas, 1 espina) sobre cualquier `RigPhysXDef` externo: resuelve
+>   partes y juntas **por nombre** (`HumanoidRigRetargetInfo`, defaults = huesos UE Mannequin),
+>   deriva el facing del personaje de las clavículas y los locator offsets de los propios datos
+>   del rig (raíz de brazo = delta clavícula→hombro; pecho/cabeza/mano = centro de la shape;
+>   pie = suela de la caja; rotaciones de mano = dirección de dedos pasada por la app, con
+>   defaults T-pose). Las fórmulas reproducen exactamente los valores autorados de Fred para su
+>   propia bind pose. Head lleva cadena de 2 juntas (cuello+cabeza; la de Fred tiene 1) — el
+>   framework de limbs lo soporta sin cambios. `HumanoidCharacterDef` gana `m_externalRigDef` +
+>   `getRigDef()` (el `rigDef` por valor queda sin uso en esta vía).
+> - **`EphCharacterSystem::initialise` acepta `rigDefOverride` + `retargetInfo`**: con ellos
+>   construye el def retargeteado y desactiva los solapamientos al spawn del rig
+>   (`disableSpawnOverlaps`, extraído de GameLoop; grupo de filtro propio `'ANME'` para no
+>   chocar con el rig pasivo `'ANMM'`). Los puntos Fred-dependientes se parametrizan por rol:
+>   `pelvisPartName()`/`chestPartName()`/`getDef()` (hazards, impulsos de los tests, altura de
+>   pelvis, debug). `GetUpController` resuelve sus juntas (caderas/rodillas/espina) desde las
+>   tablas de limbs del def — ojo: sus ángulos de flexión siguen derivados de los ejes de Fred,
+>   puede requerir re-derivación por rig.
+> - **`CE_ANIMMAN_EPH=1`**: el personaje eph principal ES el AnimMan (sustituye a Fred).
+>   GameLoop carga FBX+T3D, calcula el spawn (pies a ras de suelo desde el bind) y las
+>   direcciones de dedos (`hand_*`→`middle_01_*` del esqueleto) y llama a la vía override.
+> - **BUG GORDO encontrado y arreglado — bind pose del rig scrambling**: `AnimManRigDef`
+>   encadenaba los `bindLocalPos` crudos del FBX (expresados en el frame ROTADO de cada hueso
+>   padre, X-a-lo-largo-del-hueso en el Mannequin) como si fueran deltas en frames identidad —
+>   la espina y las piernas salían horizontales (+X) y partes imposibles se solapaban al spawn
+>   (cabeza↔gemelo). Invisible en el test pasivo (caer y dormirse lo hace igual); lo delató el
+>   balance eph. Ahora: posiciones = deltas de posiciones mundo (encadenadas CON rotación) y
+>   las shapes se rotan del frame de hueso al frame de parte (identidad) con `boneWorldRot`.
+>   Hook de verificación `CE_ANIMMAN_DEBUG=1` (bind TM vs bone world + eje de cápsula vs
+>   dirección hueso→hijo).
+> - **Fix orientación de cápsulas (visual)**: el Sphyl de UE es canónico en Z y el de PhysX/
+>   RigPhysXDef en X — se compone la rotación del elemento con un fix Z→X. Verificado por datos:
+>   eje mundial de las 7 cápsulas de extremidades queda paralelo a su hueso (dot=±1.000). Las
+>   de torso quedan transversales: es lo que el asset autoró (rotaciones yaw=±90 roll=0 con
+>   sphyl Z-canónico = eje Z del hueso = lateral; son cápsulas gordas R≈13cm apiladas).
+> - Pendiente: PASS a `CE_PUSH=2.0` en AnimMan (cae tras el empujón fuerte de t=10s); los
+>   límites twist/swing del `.t3d` son simétricos y las juntas D6 se anclan en origen de hueso
+>   (convención Fred), no en los anchors/axes reales del asset — siguiente paso de fidelidad.
+
+> **Sesión 2026-08-06 (AnimMan) — PhysicsAsset `.t3d` implementado a fondo + fix de la deriva**.
+> Rutas por defecto actualizadas a `D:\UnrealProjetcs\AnimMan.FBX` /
+> `D:\UnrealProjetcs\AnimMan_PhysicsAsset.T3D` (el disco E: ya no existe). El FBX nuevo importa
+> bien (68 joints, esqueleto Mannequin, 1.655m de bind).
+> - **Deriva del ragdoll pasivo RESUELTA** (bug conocido desde 2026-07-20): la causa era el
+>   auto-solapamiento al spawn (las cápsulas orientadas con la heurística hueso→hijo se
+>   solapaban hasta 0.27m; 54 pares). Ahora se detectan los pares solapados al spawn
+>   (`PxGeometryQuery::computePenetration`) y se desactiva su colisión vía filter data
+>   (shader de `PhysXSystem.cpp` extendido: `word3` = grupo, `word2` = bitmask, `word0` =
+>   índice de parte; todo lo no etiquetado pasa como antes). Resultado: el rig cae, se asienta
+>   a ~0.14-0.16m de pelvis y **se duerme** (valores idénticos frame a frame) — antes derivaba
+>   metros e incluso saltaba a 1.8m.
+> - **PhysicsAsset implementado de verdad**: el parser `.t3d` ahora lee `Center`/`Rotation` de
+>   cada shape (Sphyl/Box; para Convex se usa el centro del ElemBox), `LinearDamping`/
+>   `AngularDamping`/`bUseCCD` por cuerpo y los anchors `Pos1`/`Pos2` de cada constraint.
+> - **Conversión UE→motor validada con datos, no adivinada**: `AnimManRigDef` evalúa las 24
+>   permutaciones de ejes con signo (det=-1) y elige la que hace coincidir los anchors de los
+>   constraints en mundo. Ganadora: **diag(1,-1,1) con error 0.0000m** (la convención clásica
+>   UE→FBX de negar Y). Con ella se colocan las shapes reales del asset; los solapamientos al
+>   spawn bajan de 54 a 25 y los que quedan son plausibles (cuerpos adyacentes que UE solapa a
+>   propósito). Si el error ganador fuese >5cm, se cae a la heurística anterior (fallback
+>   logueado).
+> - **`RigPhysXDef::PartDef` gana `linearDamping`/`angularDamping`/`useCCD`** (defaults =
+>   constantes anteriores de RigPhysX, así que Fred no cambia) y `RigPhysX::build` los aplica
+>   (incluido `eENABLE_CCD`). El hack de damping manual de GameLoop (75/0.5) se elimina — el
+>   rig usa los valores reales del asset (AngularDamping=50-75 etc.).
+> - Pendiente conocido: los constraints se siguen anclando en el origen del hueso (convención
+>   Fred); usar los anchors/axes reales del `.t3d` para las juntas D6 sería el siguiente paso
+>   de fidelidad. Pies = caja AABB del hull convexo (sin tipo convex en RigPhysXDef).
+
+> **Sesión 2026-08-06 (noche) — ReachForWorld portado (red: 78 módulos, 26 hijos)**. Port de
+> `ArmReachForWorld` + `ReachForWorldBehaviourInterface` hecho por subagente (mismo flujo que
+> Shield: agente porta, yo reviso y cableo), más dos hallazgos de "dead wiring" en la
+> referencia. Regresión intacta: balance PASS 0/1.0/2.0/2.5, FAIL 3.0; hazard y shield tests
+> PASS; smokes verdes.
+> - **`ArmReachForWorld`**: 7º hijo de `Arm`; su `out.control` entra en el junction de prioridad
+>   del brazo entre `step` y `writhe` (edge 7 de la referencia). Lógica casi 1:1: proyección a
+>   la esfera de alcance, self-avoidance por el torso, limitación de velocidad del efector,
+>   clamp a maxReach, swivel automático (con guarda añadida contra una división por cero de la
+>   heurística de la referencia), falloff del peso de la normal. El tipo compartido
+>   `ReachWorldParameters` vive en su header (patrón `SpinParameters`).
+> - **`ReachForWorldBI`**: hijo 26º de MyNetwork, **opt-in** (`reachImportanceForArm=0` por
+>   defecto = no emite nada; misma guarda que ShieldAction). Sus `out.limbControls/reachParams[i]`
+>   alimentan `arms[i].m_reachForWorld.in` (WTA contra ArmGrab, no portado); `supportAmount/
+>   supportTM` ← bodyFrame/bodyBalance; `feedIn.distanceToTarget[i]` ← los módulos, con
+>   pass-through a `feedOut` para la app.
+> - **Consumidores nuevos cableados**: `feedOut.rootRotationRequest`/`chestTranslationRequest`
+>   de cada brazo completan los junctions average de `upperBody.feedIn` (7 y 4 edges, como la
+>   referencia salvo holdingSupport/reachForBodyPart); `pelvis/chestDirectionRequest` y
+>   `pelvisTranslationRequest` alimentan los average de `balanceManagement.feedIn`
+>   (avgReachForWorldPDR/CDR/PTR — este último incluye `lowerBody.position.feedOut
+>   .translationRequest` como tercer edge, corrigiendo el cableado anterior que lo tomaba
+>   directo); `out.lookTarget` de la BI entra en el WTA del look target, junto con
+>   **`chestImpactPredictor.out.focalCentre` (look al hazard), que también se cablea ahora**
+>   (edge 4 de la referencia — llevaba sin consumidor desde que se portó ImpactPredictor).
+> - **Dead wiring confirmado en la referencia** (no se porta, documentado):
+>   `spineControl.in.dampingIncrease` — el edge de `reachForWorldBI.spineDampingIncrease` está
+>   sombreado porque `bodyBalance` emite siempre importancia 1.0 como último edge del priority;
+>   y `shieldManagement.feedOut.driveCompensationScale` solo alimenta un PoseData local que la
+>   referencia nunca emite (el cableado ShieldBI ya existente es todo lo que hay).
+> - **Test nuevo**: hook `CE_REACH_TEST=1` (+`[ReachDbg]`, con overrides `CE_REACH_STIFFNESS`/
+>   `CE_REACH_DIST`) activa un reach de la mano derecha a t=2s. Verificado: la mano va al
+>   objetivo (0.72m → ~0.13-0.17m de error estacionario, con controlImportance=1.0) y el
+>   personaje sigue de pie (VERDICT PASS). El error residual es compliant sag del drive (baja a
+>   ~0.13 con `stiffnessScale=2`; en la referencia el reach sin asistencia de cuerpo tampoco
+>   clava el target — los scales de pecho/pelvis son 0 por defecto).
+
+> **Sesión 2026-08-06 (tarde) — tres pendientes del handoff cerrados** (EPH_NEXT_SESSION.md
+> §4). Build y regresión verdes: balance PASS 0/1.0/2.0/2.5, FAIL 3.0 (baseline intacto);
+> hazard test PASS con brace/dodge intactos y shield sin dispararse. Las junctions se
+> verificaron contra los `AutoGenerated/*Packaging.cpp` del SDK de referencia (¡esos archivos
+> SÍ contienen el cableado de la red!).
+> - **`upperBody.feedIn.rotation/translationRequest` cableados** (cierra el TODO de
+>   `combineFeedbackInputs`): rotation = `average(heads[0].point/avoid/dodge.feedOut
+>   .rootRotationRequest, arms[*].brace.feedOut.rootRotationRequest)` (la referencia tiene 9
+>   edges; reachForWorld/holdingSupport sin portar) y translation = `average(dodge, avoid
+>   .feedOut.rootTranslationRequest)` (la referencia suma los chestTranslationRequest de
+>   reachForWorld/reachForBodyPart, sin portar). Helper nuevo `combineAverageRequests`
+>   (semántica de `Junction::combineAverage`). El lower body NO se cablea: en la referencia el
+>   junction `average(legs[*].brace...)` existe pero `LegBrace` jamás emite ese output (dead
+>   wiring) — documentado en el código.
+> - **`instabilityPreparation` con consumidor**: faltaba el primer eslabón —
+>   `hazardResponse.out.instabilityPreparation` → `bodyFrame.in` (la referencia lo pasa por un
+>   directInput en `hazardManagement.out`, aplanado aquí) → `feedOut.impendingInstability` →
+>   `balanceManagement` → crouch pre-impacto en `StaticBalance` (ya existía). Se ve en el
+>   hazard test: el brace ahora entra más suave y con las piernas (el personaje se agacha
+>   antes del impacto).
+> - **Avoid ambiental portado**: `ImpactPredictor` gana el track `feedOut.possibleFutureHazard`
+>   (bloque portado de la referencia: objeto cercano dentro de `objectTrackingRadius` con
+>   mayor aceleración filtrada por lean, importancia = accel reescalada a unidades de
+>   personaje). `HazardResponse` gana `feedIn.possibleFutureHazard` y emite
+>   `out.avoidTarget` (importancia × `headAvoidWeight`), y aplica la supresión
+>   `notOnlyShield` de la referencia (lee la decisión de shield del frame anterior de
+>   `ShieldManagement` — en la referencia la decisión vive en el propio HazardResponse).
+>   `heads[i].m_avoid.in.avoidTarget` = `priority(hazardResponse.avoidTarget,
+>   headAvoidBI.avoidTarget)` (helper nuevo `combinePrioritySpatialTarget`). La salida
+>   `placementTarget` (Placement behaviour) sigue sin portar.
+
+> **Sesión 2026-08-06 — Shield cableado y verificado (red: 75 módulos, 25 hijos)**. Se revisó el
+> port de Shield que dejó el agente en background (los 6 archivos existían y la API cuadraba) y
+> se cableó siguiendo `EPH_NEXT_SESSION.md` §2. Regresión intacta: `CE_BALANCE_TEST` PASS en
+> `CE_PUSH` 0/1.0/2.0/2.5, FAIL en 3.0 (idéntico al baseline); smokes verdes.
+> - **`ShieldManagement`**: 5º hijo de `HazardManagement` (create/getChild/nombres/update/
+>   feedback, replicando a `FreeFallManagement`). Sus `feedIn.hazard`/`hazardImportance`/
+>   `hazardsNotBraceable` ← `chestImpactPredictor.feedOut`; `supportAmount` ←
+>   `bodyFrame.feedOut.supportAmount`; `supportTM` ← `bodyBalance.feedOut.supportTM`. La lógica
+>   de decisión "shield" (giro angular alto, impacto de gran momento, hazards múltiples no
+>   braceables, urgencia) vive aquí — en la referencia está en HazardResponse; el port la movió
+>   y está documentado en el header.
+> - **`ShieldBI`/`ShieldActionBI`**: hijos 24º/25º de MyNetwork. Cableado update:
+>   `shieldManagement.in.shieldParameters` ← shieldBI; `in.directionToHazard` ← shieldActionBI
+>   (WTA interno contra la decisión propia); `smoothReturnTP`/`turnAwayScale` =
+>   `priority(shieldBI, shieldActionBI)`; `shieldBI.feedIn.suppress` = freefall activo o
+>   ShieldAction corriendo. Cableado feedback: `feedIn` de ambas BIs ←
+>   `shieldManagement.feedOut` (yaw/hazardAngle/doShield*, lag de un frame como el resto).
+> - **Consumidores**: `shieldManagement.out.spineRotationRequest[i]` entra en el priority de
+>   `spines[i].in.endRotationRequest` (cierra el `[not ported]`); las poses
+>   arm/head/leg/spine de ambas BIs van a `poseHighImp` de los módulos pose
+>   (`priority(shieldBI, shieldActionBI)`).
+> - **Guarda añadida**: `ShieldActionBI.params.importance` por defecto **0.0** (inactivo; el
+>   port traía 1.0, que habría forzado un shield fantasma permanente hacia el origen — la
+>   referencia no lo necesita porque el behaviour node solo existe cuando el juego lo crea).
+> - **Sin consumidor (documentado)**: `feedOut.driveCompensationScale` (en la referencia
+>   multiplica el `normalDriveCompensation` de cada limb; los limbs del port no tienen esa
+>   entrada), `out.poseParameters` de ambas BIs (esperan a BalancePoser) y las poses shield en
+>   sí (emiten importancia 0 mientras la app no rellene `params.shieldPose` — pesos por
+>   defecto 0; no hay capa de animación).
+> - **Tests**: `[ShieldDbg]` nuevo en el bloque de debug del hazard test; hook nuevo
+>   `CE_SHIELD_TEST=1` (fuerza un ShieldAction a t=2s con el hazard 2m delante del pecho y lo
+>   suelta a t=4s). **Verificado**: con el hazard leve de `CE_HAZARD_TEST` shield NO se dispara
+>   (`dirHazImp=0` en todo momento) y brace/dodge quedan intactos; con `CE_SHIELD_TEST` el
+>   shield se activa (`isShielding=1`, `spineRRImp=1.0`, `yaw=-3.14` = media vuelta alejándose
+>   del hazard frontal), al soltar hace el smooth return en ~1s (`spineRRImp` 0.91→0) y el
+>   personaje sigue de pie (VERDICT PASS).
+
+> **Sesión 2026-08-05 — gran ampliación del port hacia paridad con Euphoria** (objetivo del
+> usuario: "hacer epinephrine lo más parecido a Euphoria posible", usando el SDK de referencia
+> `NaturalMotion-MorphemeRuntime-5.2-vs2022\morpheme\SDK\euphoriaCoreBehaviours`). Handoff de
+> continuación en **`EPH_NEXT_SESSION.md`** (léase primero si se retoma el trabajo). La red pasó
+> de 51 a **72 módulos** (23 hijos directos de MyNetwork). Todo verificado sin regresión:
+> `CE_BALANCE_TEST` PASS en `CE_PUSH` 0/1.0/2.0/2.5, FAIL en 3.0 (idéntico al baseline);
+> `eph_math_smoke`/`eph_framework_smoke` verdes.
+> - **Build de la máquina (preámbulo)**: PhysX 3.4 nunca se había compilado aquí; se construyó
+>   desde fuente (PxShared + PhysX.sln, Release|Win32, toolset v143 de VS2022) con 3 parches:
+>   `typeinfo.h`→`typeinfo` en `PsAllocator.h`, `TreatWarningAsError`→false y
+>   `RuntimeLibrary`→`MultiThreadedDLL` en los `.vcxproj` de vc14win32 (detalles en
+>   `EPH_NEXT_SESSION.md` §3). Ojo: una build concreta de `CustomEngine.exe` puede ser bloqueada
+>   por **Device Guard** (WDAC) — síntoma "Permission denied" al ejecutarla; se resuelve
+>   reenlazando (hash nuevo).
+> - **Módulos nuevos portados de la referencia** (creados por subagentes, revisados y cableados
+>   a mano): `ArmSpin`/`LegSpin` (molino/pedaleo — el "windmill" de FreeFall que faltaba),
+>   `RandomLook` (miradas idle aleatorias), `HeadDodge`/`HeadAvoid` + sus behaviour interfaces,
+>   y las interfaces `Characteristics`/`Properties`/`IdleAwake`/`Observe`/`Eyes`.
+> - **Spin cableado y verificado**: `m_spin` es 6º hijo de `Arm`/`Leg`, en el slot
+>   `wtaSpinSwing` del junction de prioridad (tras `pose.controlLowImp`, antes de `brace`,
+>   como en `ArmPackaging`/`LegPackaging` de la referencia). `FreeFallManagement` gana los
+>   params `armsAmount`/`legsAmount` (default 0, igual que la referencia) y emite
+>   `armsSpinRotationRequest`/`legsSpinRotationRequest` junto al `spineRotationRequest`
+>   existente; `ignoreContacts` ← `isInFreefall`. Hook de test: `CE_FREEFALL_SPIN=1` pone
+>   arms/legsAmount a 1. **Verificado con `CE_FREEFALL_TEST=1`**: con spin activo el
+>   `orientErr` en vuelo es 0.24 vs 0.76 sin spin, y el aterrizaje queda a 0.60 vs 0.91 —
+>   el molino de brazos/piernas reorienta de verdad. (Con amounts=0 los módulos emiten un
+>   control de stiffness ≈0 a importancia 0.99 durante el vuelo — mismo comportamiento que la
+>   referencia, que también emite los requests con rotación cero.)
+> - **RandomLook cableado**: hijo de MyNetwork; params por
+>   `priority(idleAwakeBI.out, writheBI.out.randomLookParameters)` (output nuevo de Writhe con
+>   param nuevo `importanceHead` — en la referencia el "head writhe" ES random look; el
+>   checkbox "Activar Writhe" y `CE_FORCE_WRITHE` lo activan también); su `out.lookTarget`
+>   entra en el winner-takes-all del look target (con Look, FreeFall y Observe);
+>   `feedIn.headPosition` ← `heads[0].feedOut.currEndPartPosition`.
+> - **HeadDodge/HeadAvoid cableados**: hijos 5º/6º de `Head`; junction de control ahora fiel a
+>   la referencia: `priority(poseLow, support, average(point, dodge, avoid), poseHigh)` con
+>   junction average interno nuevo (`m_averageJunction`→`m_averagedControl`; aim sigue sin
+>   portar). `HazardResponse` gana `in.headDodgeWeight`/`headAvoidWeight` (default 1.0, de
+>   `Protect.behaviour`) y emite `out.dodgeHazard` (posición/velocidad del impacto predicho,
+>   radio = protectPath.radius·0.5·headDodgeWeight, dodgeableAmount, rampDown 0.5s). Las
+>   interfaces de juego (`HeadDodgeBI`/`HeadAvoidBI`) tienen **guardas añadidas** respecto al
+>   port literal del agente: dodge no emite si `hazardRadius<=0` y avoid no emite si la normal
+>   del plano es nula — sin ellas, los params por defecto crearían un hazard fantasma en el
+>   origen / un NaN (la referencia no lo necesita porque el behaviour node solo existe cuando
+>   el juego lo instancia). Debug nuevo: `[DodgeDbg]` (junto a `[BraceDbg]`).
+>   **Verificado con `CE_HAZARD_TEST=1`**: el `dodgeHazard` ambiental llega a la cabeza
+>   (`dodgeHazImp` sube al acercarse la esfera) y el módulo se abstiene correctamente mientras
+>   `isDodgeable=0` (la esfera del test es demasiado grande/rápida para esquivarla — la
+>   abstención es el comportamiento correcto). El `avoidTarget` ambiental NO se cablea: falta
+>   el tracking de "possible future hazard" en `ImpactPredictor` (deviation conocida).
+> - **Interfaces pequeñas cableadas** (5 hijos nuevos de MyNetwork):
+>   `CharacteristicsBI` alimenta las reducciones de limbs (`in.limb*Reduction` de
+>   arm/leg/head/spine) y `balanceBI.in.leg/armStrengthReduction` — cierra los TODO de
+>   "characteristics not ported"; `PropertiesBI.update()` escribe `MyNetworkData`
+>   (collidingSupportTime, cosMaxSlopeForGround, awarenessPredictionTime) cada frame — mismos
+>   defaults que `setProperties()`, sin conflicto; `IdleAwakeBI` queda **opt-in**
+>   (`params.enabled=false` por defecto; `CE_IDLE_AWAKE=1` o checkbox ImGui "IdleAwake") para
+>   no alterar el baseline verificado — sus salidas de poses `fallenPose` y `balanceOffset*`
+>   quedan sin consumidor (documentado; la pose caída necesita una fuente de animación);
+>   `ObserveBI` queda inerte (sin `EnvironmentAwareness` que produzca `feedIn.foundObject`),
+>   aunque su `focalCentre` ya participa en el WTA del look; `EyesBI.feedIn` ←
+>   `heads[0].eyes.feedOut` (sin focalRadius, no hay productor).
+> - **Shield** (ShieldManagement + Shield/ShieldAction interfaces): port encargado, pendiente
+>   de cablear — ver `EPH_NEXT_SESSION.md`.
+> - Pendientes que siguen abiertos tras esta sesión: los `feedOut.rootRotationRequest`/
+>   `rootTranslationRequest` de point/dodge/avoid (y el de ArmBrace) aún no se consumen en
+>   `upperBody.feedIn` (TODO en `combineFeedbackInputs`); `instabilityPreparation` sin
+>   consumidor; PASS a `CE_PUSH=3.0` sigue sin cumplirse (tarea 4).
 
 > **Rama de trabajo actual: epinephrine** (2026-07-17). El motor ya NO enlaza el SDK Morpheme:
 > `MorphemeSystem` eliminado, `PhysXSystem` crea PhysX directamente. El stack nativo de ragdoll

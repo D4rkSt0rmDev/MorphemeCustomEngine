@@ -8,13 +8,13 @@
 // Deviation note: the reference aligns up to two configurable character axes
 // against up to two configurable target axes (velocity/world-up/landing-up),
 // plus an optional "cheat" wrench impulse applied directly to the physics rig
-// and arm/leg windmill spin requests (both driven by AssistanceAmount/
-// DampingAmount/ArmsAmount/LegsAmount, all 0 by default in the authored
+// (driven by AssistanceAmount/DampingAmount, 0 by default in the authored
 // behaviour - i.e. off unless a game explicitly turns them on). This port
 // only implements the default configuration: align the spine's up axis to
 // the computed "landing up" axis, driven purely through the existing spine
-// rotation-request path (no wrench impulse, no arm/leg spin - those would
-// need new rig/limb infrastructure that isn't part of this pass).
+// rotation-request path (no wrench impulse - that would need new rig
+// infrastructure). The arm/leg windmill spin requests (ArmsAmount/LegsAmount)
+// ARE emitted here and consumed by the ArmSpin/LegSpin modules.
 
 #include "epinephrine/core/Module.h"
 #include "epinephrine/behaviours/BehaviourTypes.h"
@@ -41,6 +41,8 @@ public:
     float rotationTime = 0.5f;
     float weight = 1.0f;
     float angleLandingAmount = 0.5f; ///< 0 lands vertical, 1 lands angled with lateral velocity
+    float armsAmount = 0.0f;         ///< How much the arms windmill to help reorient (spin request)
+    float legsAmount = 0.0f;         ///< How much the legs pedal to help reorient (spin request)
     bool disableWhenInContact = true;
   };
 
@@ -79,6 +81,10 @@ public:
   {
     RotationRequest spineRotationRequest;
     float spineRotationRequestImportance = 0.0f;
+    RotationRequest armsSpinRotationRequest; ///< Windmill request for the ArmSpin modules
+    float armsSpinRotationRequestImportance = 0.0f;
+    RotationRequest legsSpinRotationRequest; ///< Pedal request for the LegSpin modules
+    float legsSpinRotationRequestImportance = 0.0f;
     TargetRequest focalCentre;
     float focalCentreImportance = 0.0f;
     bool isInFreefall = false;
